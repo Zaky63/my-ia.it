@@ -83,7 +83,7 @@ Per GoatCounter va anche attivata nel suo pannello l'opzione «Allow adding visi
 **Prima del push**
 
 1. Creare il repository (se non c'è già) e fare i passi 1 e 2 della sezione «Dominio»; in particolare *Settings > Pages > Source: GitHub Actions*, altrimenti il primo deploy fallisce.
-2. Gli 8 e più commit hanno come autore l'indirizzo email personale del tuo `git config`: su un repository pubblico si vede. Se non lo vuoi, va cambiato **prima** del push.
+2. I commit hanno come autore l'indirizzo email personale del tuo `git config`: su un repository pubblico si vede. Se non lo vuoi, va cambiato **prima** del push.
 
 **Regola dei 60 giorni (verificata)**
 
