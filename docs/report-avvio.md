@@ -1,0 +1,98 @@
+# Report di avvio: sito my-ia.it
+
+11 dicembre 2026. Prima costruzione del sito, tutta in locale: nessun push, nessuna release, nessuna modifica a GitHub o al DNS.
+
+## Cosa è stato fatto
+
+- Progetto Astro con le pagine del briefing: home, serie, lezioni, studi, studio con 11 capitoli, articoli, chi sono, 404, `rss.xml`, mappa del sito, `robots.txt`.
+- Uscita automatica per data (fuso `Europe/Rome`, forzabile con `DATA_BUILD`).
+- Contatore GoatCounter, spento finché manca il codice.
+- Workflow `.github/workflows/deploy.yml`: a ogni push su `main`, ogni giorno alle 4:15 UTC e a mano.
+- Icona del sito e immagine di anteprima ricavate dal logo.
+- `npm run studio` (clona o aggiorna lo studio) e `npm run verifica` (prova i criteri sulle tre date).
+- Revisione del codice da parte di un agente separato, che ha visto solo specifica e codice; i difetti corretti sono nell'ultimo commit di codice.
+
+## Versioni usate
+
+| Cosa | Versione |
+| --- | --- |
+| Node / npm | 24.19.0 (nvm, in WSL) / 11.17.0 |
+| astro | 7.5.0 |
+| @astrojs/markdown-remark, rss, sitemap | 7.4.0, 4.0.20, 3.7.7 |
+| @fontsource/inter, space-grotesk | 5.3.1 |
+| sharp (solo per generare le immagini) | 0.35.6 |
+| Action | `actions/checkout@v7`, `withastro/action@v6`, `actions/deploy-pages@v5`, Node 24 |
+
+Versioni delle action prese dalla [guida di Astro](https://docs.astro.build/en/guides/deploy/github) l'11 dicembre 2026.
+
+## Comandi utili
+
+```bash
+cd ~/projects/my-ia.it
+npm run studio                          # clona o aggiorna lo studio
+DATA_BUILD=2026-12-17 npm run dev       # sito in locale: http://localhost:4321/
+npm run dev                             # come sopra, con la data di oggi
+DATA_BUILD=2026-12-17 npm run build && npm run preview   # versione generata, stesso indirizzo
+npm run verifica                        # i controlli sulle tre date
+npm run immagini                        # rigenera icona e anteprima se cambia il logo
+```
+
+Serve il Node di WSL (nvm). In una shell senza nvm, `npm` è quello di Windows: prima `source ~/.nvm/nvm.sh`.
+
+## Criteri di accettazione
+
+| Criterio | Esito | Come è stato provato |
+| --- | --- | --- |
+| Build senza errori e senza avvisi sullo schema | **Passato** | Build sulle tre date e da un clone pulito con `npm ci`. Resta un avviso non di schema: «No files found» sulla cartella `articoli` vuota; sparisce col primo articolo |
+| `DATA_BUILD=2026-12-17`: lezioni 1–3, la 4 non esiste, 27 «in arrivo» | **Passato** | `npm run verifica` |
+| `DATA_BUILD=2027-02-25`: tutte le 30 lezioni | **Passato** | `npm run verifica` |
+| `DATA_BUILD=2026-12-11` (in più): zero lezioni, home, serie, feed e mappa funzionanti | **Passato** | `npm run verifica` e schermate |
+| Testo delle lezioni uguale ai file | **Passato** | Confronto paragrafo per paragrafo, più titolo, gancio, riquadro e anticipo |
+| Home, serie e lezione come il mockup, a 1280 e 390 px | **Passato, con le eccezioni sotto** | Chromium headless già installato: posizione (tolleranza 2 px) e stile di ogni testo, con un link LinkedIn di prova |
+| Studio completo, in ordine, link interni funzionanti | **Passato** | 11 capitoli, da 0 a 10. Oggi i capitoli non hanno link fra loro: la riscrittura è provata su casi di prova |
+| Nessun link interno rotto | **Passato** | Tutti gli `href` e `src`, ancore comprese, sulle tre date |
+| Nessun dominio esterno | **Passato** | Nessuna risorsa caricata da altri domini. I link cliccabili verso GitHub e Creative Commons restano: non sono chiamate |
+| Contatore, e pagina integra con script bloccato | **Passato con GoatCounter simulato** | Risposta valida (mostra `001234`), script bloccato, 404, risposta non valida, nessuna risposta. **Da riprovare col codice vero** |
+| Workflow su push e avvio manuale | **Non verificabile: da verificare dopo il push** | Mai eseguito |
+| Esiste questo report | **Passato** | |
+
+## Segnaposto rimasti
+
+| Dove | Cosa | Effetto oggi |
+| --- | --- | --- |
+| `src/config.ts` → `goatcounterCode` | codice del sito GoatCounter | né script né contatore |
+| `src/config.ts` → `linkedinUrl` | profilo LinkedIn | nessun link LinkedIn |
+| `src/config.ts` → `licenzaLezioni` | riga di licenza | nessuna riga sotto le lezioni |
+| `src/content/chi-sono.md` | `[DA SCRIVERE: due righe di presentazione]` | riquadro ben visibile in «Chi sono» |
+
+Per GoatCounter va anche attivata nel suo pannello l'opzione «Allow adding visitor counts on your website». Il totale che restituisce può essere in ritardo fino a quattro ore.
+
+## Scostamenti dal briefing e dal mockup
+
+- **Titolo della home sotto i 470 px:** corpo ridotto (circa 43 px a 390 px invece di 52). Anche il mockup, a 390 px, scorre in orizzontale (413 px) per la parola «dell'intelligenza».
+- **Pagina lezione:** il riquadro «Da ricordare» e l'anticipo della successiva vengono dai file, che differiscono un poco dal mockup (`=` invece di `:`, e una frase in più). Il testo dei file non si tocca.
+- **Con zero lezioni:** al posto di «Comincia dalla lezione 1» c'è la data di uscita, senza link; la home dice quando esce la prima.
+- **Frasi che scadono:** «una nuova ogni martedì, giovedì e sabato» sparisce a serie completa; «Gli articoli … compariranno qui» sparisce col primo articolo.
+- **Presentazione dello studio:** i primi due paragrafi del README, così come sono. Il secondo comincia con «Questo repository», che su un sito suona un po' strano: se non ti piace, si prende solo il primo.
+- **Indice dei capitoli:** sotto ogni titolo c'è la riga di aggancio del README.
+- **Aggiunte:** pagina per il singolo articolo (`/articoli/nome/`), controllo che ferma il build su date impossibili (`2027-02-30` passava lo schema), script `verifica` e `immagini`.
+- La cartella `en/` del repository dello studio (traduzioni dei capitoli 0 e 1) non è pubblicata: il briefing chiede solo `studio/`.
+
+## Punti aperti
+
+**Prima del push**
+
+1. Creare il repository (se non c'è già) e fare i passi 1 e 2 della sezione «Dominio»; in particolare *Settings > Pages > Source: GitHub Actions*, altrimenti il primo deploy fallisce.
+2. Gli 8 e più commit hanno come autore l'indirizzo email personale del tuo `git config`: su un repository pubblico si vede. Se non lo vuoi, va cambiato **prima** del push.
+
+**Regola dei 60 giorni (verificata)**
+
+La [documentazione di GitHub](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow) dice: «In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.» Con l'ultimo commit l'11 dicembre, il limite cade il **9 febbraio 2027**: le lezioni dalla 24 (11 febbraio) in poi non uscirebbero da sole. Basta un commit entro fine gennaio.
+
+**Rischi e note**
+
+- Il workflow non esegue `npm run verifica` prima di pubblicare. Un articolo futuro con un link a una lezione non ancora uscita andrebbe online con il link rotto.
+- Le modifiche al repository dello studio arrivano sul sito al build successivo (al massimo il giorno dopo, o con un avvio manuale).
+- `npm audit`: 4 vulnerabilità moderate in `css-what`, usata da `svgo` dentro Astro in fase di build. La correzione proposta da npm declassa Astro: non applicata.
+- Nella home il testo del mockup scrive «Ippocrate.ai» maiuscolo, il resto del sito «ippocrate.ai». Lasciato com'è.
+- Refusi: lezioni e capitoli non sono stati riletti per cercarne, e nessun testo è stato modificato.
