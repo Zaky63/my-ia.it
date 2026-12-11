@@ -31,7 +31,7 @@ a { color: var(--verde); }
 a:hover { color: var(--scuro); }
 
 h1, h2, h3 { font-family: var(--titoli); font-weight: 700; }
-h1 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
+h1 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: break-word; }
 
 /* Testata */
 .testata { border-bottom: 1px solid var(--bordo); }
@@ -120,7 +120,8 @@ h1 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
 /* Home */
 .apertura { padding: 72px 0; display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; }
 .apertura-testo { flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
-.apertura h1 { font-size: 52px; line-height: 1.08; }
+/* Sotto i 470px il corpo scende: a 52px "dell'intelligenza" uscirebbe dallo schermo. */
+.apertura h1 { font-size: min(52px, 11vw); line-height: 1.08; }
 .apertura-firma { font-size: 16px; font-weight: 600; }
 .apertura-logo { flex: 0 1 300px; min-width: 0; }
 .apertura-logo img { display: block; width: 100%; height: auto; max-width: 300px; aspect-ratio: 1 / 1; border-radius: 24px; }
@@ -155,7 +156,7 @@ h1 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
 /* Righe d'elenco (articoli) */
 .ultimi { display: flex; flex-direction: column; gap: 8px; padding-bottom: 80px; }
 .ultimi .titolo-sezione { margin-bottom: 8px; }
-.righe { display: flex; flex-direction: column; }
+.righe { display: flex; flex-direction: column; gap: 8px; }
 .riga {
   display: flex;
   flex-wrap: wrap;
@@ -252,6 +253,7 @@ h1 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
 .indice-voce { display: flex; gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--bordo); color: var(--scuro); text-decoration: none; font-size: 16px; line-height: 1.4; }
 .indice-numero { flex: 0 0 20px; font-weight: 600; color: var(--verde); }
 .indice-voce.corrente { font-weight: 700; }
+.indice-voce.corrente .indice-numero { font-weight: inherit; }
 .indice-voce.futura { color: var(--attenuato); }
 .indice-voce.futura .indice-numero { color: inherit; }
 .indice-stato { display: block; font-size: 14px; }
