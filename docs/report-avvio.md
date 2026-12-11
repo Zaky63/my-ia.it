@@ -52,7 +52,8 @@ Serve il Node di WSL (nvm). In una shell senza nvm, `npm` è quello di Windows: 
 | Studio completo, in ordine, link interni funzionanti | **Passato** | 11 capitoli, da 0 a 10. Oggi i capitoli non hanno link fra loro: la riscrittura è provata su casi di prova |
 | Nessun link interno rotto | **Passato** | Tutti gli `href` e `src`, ancore comprese, sulle tre date |
 | Nessun dominio esterno | **Passato** | Nessuna risorsa caricata da altri domini. I link cliccabili verso GitHub e Creative Commons restano: non sono chiamate |
-| Contatore, e pagina integra con script bloccato | **Passato con GoatCounter simulato** | Risposta valida (mostra `001234`), script bloccato, 404, risposta non valida, nessuna risposta. **Da riprovare col codice vero** |
+| Con lo script bloccato la pagina resta integra | **Passato** | GoatCounter simulato: script bloccato, 404, risposta non valida, nessuna risposta. In tutti i casi il contatore non compare |
+| Il contatore mostra il totale delle visite | **Non verificabile** | Manca il codice vero. Con una risposta simulata il totale è disegnato correttamente (`001234`) |
 | Workflow su push e avvio manuale | **Non verificabile: da verificare dopo il push** | Mai eseguito |
 | Esiste questo report | **Passato** | |
 
@@ -87,7 +88,7 @@ Per GoatCounter va anche attivata nel suo pannello l'opzione «Allow adding visi
 
 **Regola dei 60 giorni (verificata)**
 
-La [documentazione di GitHub](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow) dice: «In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.» Con l'ultimo commit l'11 dicembre, il limite cade il **9 febbraio 2027**: le lezioni dalla 24 (11 febbraio) in poi non uscirebbero da sole. Basta un commit entro fine gennaio.
+La [documentazione di GitHub](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow) dice: «In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.» I 60 giorni si contano dall'ultima attività su GitHub, quindi dal push e non dai commit locali. Se il primo push è dell'11 o 12 dicembre e poi non succede altro, il limite cade il **9 o 10 febbraio 2027** e le lezioni dalla 24 (11 febbraio) in poi non uscirebbero da sole. Basta un nuovo push entro fine gennaio.
 
 **Rischi e note**
 
