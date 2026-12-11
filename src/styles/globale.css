@@ -15,8 +15,6 @@
   --titoli: 'Space Grotesk', sans-serif;
 }
 
-[hidden] { display: none !important; }
-
 body {
   margin: 0;
   min-height: 100vh;
@@ -80,22 +78,8 @@ h1 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: break-
 .piede-contatti { display: flex; flex-wrap: wrap; gap: 0 24px; font-weight: 600; }
 .piede-contatti a { padding: 12px 0; }
 
-/* Contatore delle visite */
-.contatore { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; }
-.contatore p { margin: 0; font-size: 14px; color: var(--attenuato); }
-.visite { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-weight: 600; }
-.cifre { display: flex; gap: 3px; }
-.cifre span {
-  min-width: 22px;
-  padding: 4px 0;
-  border-radius: 4px;
-  background: #1f2b27;
-  color: #f3eee4;
-  font-family: var(--titoli);
-  font-weight: 600;
-  font-size: 18px;
-  text-align: center;
-}
+/* Nota sul conteggio delle visite */
+.nota-visite { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--attenuato); }
 
 /* Elementi comuni */
 .occhiello { font-family: var(--titoli); font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--verde); }

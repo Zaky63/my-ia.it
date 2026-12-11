@@ -6,7 +6,7 @@
 
 - Progetto Astro con le pagine del briefing: home, serie, lezioni, studi, studio con 11 capitoli, articoli, chi sono, 404, `rss.xml`, mappa del sito, `robots.txt`.
 - Uscita automatica per data (fuso `Europe/Rome`, forzabile con `DATA_BUILD`).
-- Contatore GoatCounter, spento finché manca il codice.
+- Conteggio delle visite con GoatCounter (codice `my-ia`): sul sito non compare alcun numero, i totali si leggono nel pannello.
 - Workflow `.github/workflows/deploy.yml`: a ogni push su `main`, ogni giorno alle 4:15 UTC e a mano. Solo sui push esegue `npm run verifica` prima del build.
 - Icona del sito e immagine di anteprima ricavate dal logo.
 - `npm run studio` (clona o aggiorna lo studio) e `npm run verifica` (prova i criteri sulle tre date).
@@ -51,22 +51,20 @@ Serve il Node di WSL (nvm). In una shell senza nvm, `npm` è quello di Windows: 
 | Home, serie e lezione come il mockup, a 1280 e 390 px | **Passato, con le eccezioni sotto** | Chromium headless già installato: posizione (tolleranza 2 px) e stile di ogni testo, con un link LinkedIn di prova |
 | Studio completo, in ordine, link interni funzionanti | **Passato** | 11 capitoli, da 0 a 10. Oggi i capitoli non hanno link fra loro: la riscrittura è provata su casi di prova |
 | Nessun link interno rotto | **Passato** | Tutti gli `href` e `src`, ancore comprese, sulle tre date |
-| Nessun dominio esterno | **Passato** | Nessuna risorsa caricata da altri domini. I link cliccabili verso GitHub e Creative Commons restano: non sono chiamate |
-| Con lo script bloccato la pagina resta integra | **Passato** | GoatCounter simulato: script bloccato, 404, risposta non valida, nessuna risposta. In tutti i casi il contatore non compare |
-| Il contatore mostra il totale delle visite | **Non verificabile** | Manca il codice vero. Con una risposta simulata il totale è disegnato correttamente (`001234`) |
+| Nessun dominio esterno | **Passato** | L'unico dominio esterno caricato è quello di GoatCounter (`gc.zgo.at`). I link cliccabili verso GitHub e Creative Commons restano: non sono chiamate |
+| Con lo script bloccato la pagina resta integra | **Passato** | Chromium headless con `gc.zgo.at` bloccato: pagina e piè di pagina completi |
+| Il contatore mostra il totale delle visite | **Non si applica** | Scelta cambiata: il contatore non è visibile sul sito |
+| Le visite vengono contate | **Non verificabile** | Si vede solo nel pannello GoatCounter |
 | Workflow su push e avvio manuale | **Non verificabile: da verificare dopo il push** | Si vede nella scheda Actions dopo il primo push; l'avvio manuale va provato a parte |
 | Esiste questo report | **Passato** | |
 
 ## Segnaposto rimasti
 
-| Dove | Cosa | Effetto oggi |
-| --- | --- | --- |
-| `src/config.ts` → `goatcounterCode` | codice del sito GoatCounter | né script né contatore |
-
-Per GoatCounter va anche attivata nel suo pannello l'opzione «Allow adding visitor counts on your website». Il totale che restituisce può essere in ritardo fino a quattro ore.
+Nessuno.
 
 ## Scostamenti dal briefing e dal mockup
 
+- **Contatore non visibile:** per scelta di Maurizio (11 dicembre 2026) non ci sono le sei cifre previste dal briefing. Restano lo script di conteggio e, nel piè di pagina, la riga «Le visite sono contate con GoatCounter, senza cookie.»
 - **Titolo della home sotto i 470 px:** corpo ridotto (circa 43 px a 390 px invece di 52). Anche il mockup, a 390 px, scorre in orizzontale (413 px) per la parola «dell'intelligenza».
 - **Pagina lezione:** il riquadro «Da ricordare» e l'anticipo della successiva vengono dai file, che differiscono un poco dal mockup (`=` invece di `:`, e una frase in più). Il testo dei file non si tocca.
 - **Con zero lezioni:** al posto di «Comincia dalla lezione 1» c'è la data di uscita, senza link; la home dice quando esce la prima.

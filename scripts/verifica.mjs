@@ -15,6 +15,12 @@ const SCENARI = [
   { data: '2027-02-25', uscite: 30 },
 ];
 
+// Conteggio delle visite: il solo dominio esterno ammesso, e solo se il codice è impostato.
+const CODICE = /goatcounterCode: '([^']*)'/.exec(readFileSync('src/config.ts', 'utf8'))?.[1];
+if (CODICE === undefined) throw new Error('goatcounterCode non trovato in src/config.ts');
+const SCRIPT_CONTEGGIO = 'https://gc.zgo.at/count.js';
+const RIGA_CONTEGGIO = 'Le visite sono contate con GoatCounter, senza cookie.';
+
 let falliti = 0;
 function controlla(nome, errori) {
   const elenco = [errori].flat().filter(Boolean);
@@ -189,7 +195,8 @@ for (const { data, uscite } of SCENARI) {
           nome !== 'href' ? nome !== 'content' || /^https?:/.test(valore)
           : tag === 'link' && /rel="(stylesheet|icon|apple-touch-icon|preload|modulepreload|preconnect|dns-prefetch)"/.test(attributi);
         if (/^(https?:)?\/\//.test(locale)) {
-          if (risorsa) esterni.push(`${f}: <${tag}> ${valore}`);
+          const ammesso = CODICE && tag === 'script' && nome === 'src' && valore === SCRIPT_CONTEGGIO;
+          if (risorsa && !ammesso) esterni.push(`${f}: <${tag}> ${valore}`);
           continue;
         }
         if (/^(mailto|tel):/.test(locale)) continue;
@@ -219,8 +226,31 @@ for (const { data, uscite } of SCENARI) {
       if (!esiste(url)) rotti.push(`${relative(dist, f)}: ${url}`);
     }
   }
+  // Gli script scritti nella pagina o generati dal build non devono contenere indirizzi esterni.
+  const script = [
+    ...pagine.flatMap(({ f, html }) => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => [f, m[1]])),
+    ...tutti.filter((f) => f.endsWith('.js')).map((f) => [relative(dist, f), readFileSync(f, 'utf8')]),
+  ];
+  for (const [f, corpo] of script) {
+    for (const [url] of corpo.matchAll(/(?:https?:)?\/\/[\w$-]+\.[^\s'"`]+/g)) esterni.push(`${f}: indirizzo in uno script ${url}`);
+  }
+
+  const conteggio = [];
+  for (const { f, html } of pagine) {
+    const tag = [...html.matchAll(/<script\b[^>]*data-goatcounter="([^"]*)"[^>]*>/g)];
+    const righe = testoDi(html).split(RIGA_CONTEGGIO).length - 1;
+    const atteso = CODICE ? 1 : 0;
+    if (tag.length !== atteso) conteggio.push(`${f}: script di conteggio (${tag.length})`);
+    else if (atteso && (tag[0][1] !== `https://${CODICE}.goatcounter.com/count` || !tag[0][0].includes(`src="${SCRIPT_CONTEGGIO}"`))) {
+      conteggio.push(`${f}: script di conteggio con indirizzi inattesi`);
+    }
+    if (righe !== atteso) conteggio.push(`${f}: riga sul conteggio (${righe})`);
+    if (/data-contatore|counter\/TOTAL|class="(cifre|visite)"/.test(html)) conteggio.push(`${f}: c'è un contatore visibile`);
+  }
+  controlla('conteggio visite: script e riga su ogni pagina, nessun contatore visibile', conteggio);
+
   controlla('nessun link interno rotto', rotti);
-  controlla('nessuna risorsa da domini esterni', esterni);
+  controlla('nessuna risorsa da domini esterni, a parte lo script di GoatCounter', esterni);
   controlla('ogni pagina: un h1, title, descrizione, canonico, anteprima, lang', intestazioni);
   controlla('servizio: 404, robots.txt, CNAME', ['404.html', 'robots.txt', 'CNAME', 'sitemap-index.xml'].filter((f) => !existsSync(join(dist, f))));
 }

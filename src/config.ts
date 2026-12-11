@@ -10,8 +10,8 @@ export const CC_BY_4: Licenza = {
 };
 
 export const SITO = {
-  /** Codice del sito su goatcounter.com (la parte prima di ".goatcounter.com"). Vuoto: nessun contatore. */
-  goatcounterCode: '',
+  /** Codice del sito su goatcounter.com (la parte prima di ".goatcounter.com"). Vuoto: nessuno script di conteggio e nessuna riga nel piè di pagina. */
+  goatcounterCode: 'my-ia',
   /** Indirizzo completo del profilo LinkedIn. Vuoto: nessun link nel piè di pagina e in "Chi sono". */
   linkedinUrl: 'https://www.linkedin.com/in/maurizio-acampora-b91159/',
   /** Licenza del testo delle lezioni, mostrata sotto ognuna. Con la stringa vuota: nessuna riga. */

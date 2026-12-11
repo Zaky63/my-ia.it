@@ -1,46 +1,10 @@
 ---
+// Le visite si contano e si leggono solo nel pannello di GoatCounter: sul sito non compare alcun numero.
 import { SITO } from '../config';
 
 const codice = SITO.goatcounterCode;
 ---
+{codice && <p class="nota-visite">Le visite sono contate con GoatCounter, senza cookie.</p>}
 {codice && (
-  <div class="contatore" data-contatore hidden>
-    <div class="visite">
-      <span>Visite</span>
-      <span class="cifre" role="img"></span>
-    </div>
-    <p>Le visite sono contate con GoatCounter, senza cookie.</p>
-  </div>
-)}
-{codice && (
-  <script is:inline define:vars={{ codice }}>
-    // Il riquadro compare solo se lo script di conteggio si carica e il totale arriva.
-    const riquadro = document.querySelector('[data-contatore]');
-    const sito = `https://${codice}.goatcounter.com`;
-    const script = document.createElement('script');
-    script.async = true;
-    script.dataset.goatcounter = `${sito}/count`;
-    script.onload = async () => {
-      try {
-        const risposta = await fetch(`${sito}/counter/TOTAL.json`);
-        if (!risposta.ok) return;
-        // "count" è una stringa con i separatori delle migliaia.
-        const numero = String((await risposta.json()).count).replace(/\D/g, '');
-        if (!numero) return;
-        const cifre = riquadro.querySelector('.cifre');
-        cifre.setAttribute('aria-label', String(Number(numero)));
-        for (const cifra of numero.padStart(6, '0')) {
-          const casella = document.createElement('span');
-          casella.setAttribute('aria-hidden', 'true');
-          casella.textContent = cifra;
-          cifre.append(casella);
-        }
-        riquadro.hidden = false;
-      } catch {
-        // Nessuna risposta: la pagina resta senza contatore.
-      }
-    };
-    script.src = 'https://gc.zgo.at/count.js';
-    document.body.append(script);
-  </script>
+  <script is:inline async data-goatcounter={`https://${codice}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>
 )}
