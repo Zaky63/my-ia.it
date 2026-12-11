@@ -1,0 +1,29 @@
+---
+interface Scheda {
+  etichetta: string;
+  titolo: string;
+  /** Senza url la scheda non è un link (contenuto non ancora uscito). */
+  url?: string;
+  anticipo?: string;
+  stato?: string;
+}
+interface Props { nome: string; precedente?: Scheda; successiva?: Scheda }
+const { nome, precedente, successiva } = Astro.props;
+const schede = [
+  precedente && { ...precedente, classe: 'precedente', etichetta: `← ${precedente.etichetta}` },
+  successiva && { ...successiva, classe: 'successiva', etichetta: `${successiva.etichetta} →` },
+].filter((s) => !!s);
+---
+<nav class="vicine" aria-label={nome}>
+  {schede.map((s) => {
+    const Tag = s.url ? 'a' : 'div';
+    return (
+      <Tag class:list={['vicina', s.classe]} href={s.url}>
+        <span class="vicina-etichetta">{s.etichetta}</span>
+        <span class="vicina-titolo">{s.titolo}</span>
+        {s.anticipo && <span class="vicina-anticipo">{s.anticipo}</span>}
+        {s.stato && <span class="vicina-etichetta">{s.stato}</span>}
+      </Tag>
+    );
+  })}
+</nav>

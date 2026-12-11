@@ -1,0 +1,19 @@
+---
+const voci = [
+  { nome: 'Serie', url: '/lezioni/' },
+  { nome: 'Studi', url: '/studi/' },
+  { nome: 'Articoli', url: '/articoli/' },
+  { nome: 'Chi sono', url: '/chi-sono/' },
+];
+const percorso = Astro.url.pathname;
+---
+<header class="testata">
+  <div class="testata-interna">
+    <a class="marchio" href="/">my-ia<span>.it</span></a>
+    <nav class="menu" aria-label="Principale">
+      {voci.map((v) => (
+        <a href={v.url} aria-current={percorso.startsWith(v.url) ? (percorso === v.url ? 'page' : 'true') : undefined}>{v.nome}</a>
+      ))}
+    </nav>
+  </div>
+</header>

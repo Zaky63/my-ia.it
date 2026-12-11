@@ -1,0 +1,80 @@
+---
+import { render } from 'astro:content';
+import Lettura from '../../layouts/Lettura.astro';
+import PrecedenteSuccessiva from '../../components/PrecedenteSuccessiva.astro';
+import { SITO } from '../../config';
+import { minutiDiLettura, tutteLeLezioni, urlLezione } from '../../lib/contenuti';
+import { dataEstesa, dataGiornoMese, iso } from '../../lib/date';
+
+export async function getStaticPaths() {
+  const lezioni = await tutteLeLezioni();
+  return lezioni
+    .filter((l) => l.uscita)
+    .map((lezione) => ({ params: { slug: lezione.id }, props: { lezione, lezioni } }));
+}
+
+const { lezione, lezioni } = Astro.props;
+const { numero, titolo, blocco, nomeBlocco, data, gancio, ricordare, prossima } = lezione.data;
+const { Content } = await render(lezione);
+const prec = lezioni[numero - 2];
+const succ = lezioni[numero];
+const inArrivo = (d: Date) => `in arrivo · ${dataGiornoMese(d)}`;
+const minuti = minutiDiLettura(`${gancio} ${lezione.body}`);
+---
+<Lettura titolo={`${titolo} · Ma cos'è un'IA? · my-ia.it`} descrizione={gancio}>
+  <div class="briciole"><a href="/">my-ia.it</a> / <a href="/lezioni/">Ma cos'è un'IA?</a> / Lezione {numero}</div>
+  <div class="occhiello">Lezione {numero} di {lezioni.length} · {nomeBlocco}</div>
+  <h1>{titolo}</h1>
+  <div class="meta"><time datetime={iso(data)}>{dataEstesa(data)}</time> · lettura di {minuti} {minuti === 1 ? 'minuto' : 'minuti'}</div>
+
+  <p class="gancio">{gancio}</p>
+  <div class="prosa" data-testo><Content /></div>
+
+  <div class="ricordare">
+    <div class="occhiello">Da ricordare</div>
+    <div class="ricordare-testo">{ricordare}</div>
+  </div>
+
+  <PrecedenteSuccessiva
+    nome="Lezioni vicine"
+    precedente={prec && {
+      etichetta: `Lezione ${prec.data.numero}`,
+      titolo: prec.data.titolo,
+      url: prec.uscita ? urlLezione(prec) : undefined,
+    }}
+    successiva={succ && {
+      etichetta: `Lezione ${succ.data.numero}`,
+      titolo: succ.data.titolo,
+      anticipo: prossima,
+      url: succ.uscita ? urlLezione(succ) : undefined,
+      stato: succ.uscita ? undefined : inArrivo(succ.data.data),
+    }}
+  />
+
+  <p class="firma">{SITO.firma}</p>
+  {SITO.licenzaLezioni && <p class="licenza">{SITO.licenzaLezioni}</p>}
+
+  <aside slot="indice" class="indice">
+    <div class="indice-titolo">In questa serie</div>
+    <div class="indice-sotto">Blocco {blocco} · {nomeBlocco}</div>
+    {lezioni.filter((l) => l.data.blocco === blocco).map((l) => {
+      const corrente = l.id === lezione.id;
+      const Tag = l.uscita && !corrente ? 'a' : 'div';
+      return (
+        <Tag
+          class:list={['indice-voce', { corrente, futura: !l.uscita }]}
+          href={Tag === 'a' ? urlLezione(l) : undefined}
+          aria-current={corrente ? 'page' : undefined}
+        >
+          <span class="indice-numero">{l.data.numero}</span>
+          <span>
+            {l.data.titolo}
+            {corrente && <span class="indice-stato">stai leggendo questa</span>}
+            {!l.uscita && <span class="indice-stato">{inArrivo(l.data.data)}</span>}
+          </span>
+        </Tag>
+      );
+    })}
+    <a class="indice-tutte" href="/lezioni/">Tutte le {lezioni.length} lezioni →</a>
+  </aside>
+</Lettura>

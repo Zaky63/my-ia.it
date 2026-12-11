@@ -1,0 +1,19 @@
+---
+import SchedaRaccolta from './SchedaRaccolta.astro';
+import { conteggioLezioni, tutteLeLezioni } from '../lib/contenuti';
+
+const { livello = 'h3' } = Astro.props;
+const lezioni = await tutteLeLezioni();
+const uscite = lezioni.filter((l) => l.uscita).length;
+const ritmo = uscite < lezioni.length ? ' · una nuova ogni martedì, giovedì e sabato' : '';
+---
+<SchedaRaccolta
+  livello={livello}
+  tipo="Serie"
+  pubblico="Per tutti"
+  titolo="Ma cos'è un'IA?"
+  testo="Trenta lezioni brevi sui concetti di base, con esempi di tutti i giorni. Senza prerequisiti e senza gergo."
+  dati={conteggioLezioni(uscite, lezioni.length) + ritmo}
+  url="/lezioni/"
+  azione="Vai alle lezioni →"
+/>

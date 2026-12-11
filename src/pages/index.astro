@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import SchedaSerie from '../components/SchedaSerie.astro';
+import SchedaStudio from '../components/SchedaStudio.astro';
+import RigaElenco from '../components/RigaElenco.astro';
+import { SITO } from '../config';
+import { tutteLeLezioni, ultimiContenuti } from '../lib/contenuti';
+import { dataEstesa } from '../lib/date';
+
+const ultimi = (await ultimiContenuti()).slice(0, 5);
+const prima = (await tutteLeLezioni())[0];
+---
+<Base titolo="my-ia.it · Appunti di un laboratorio sull'intelligenza artificiale" descrizione={SITO.descrizione}>
+  <section class="apertura">
+    <div class="apertura-testo">
+      <div class="occhiello">Appunti di un laboratorio</div>
+      <h1>Quello che ho capito dell'intelligenza artificiale, costruendoci sopra.</h1>
+      <p class="sommario">Ho usato un progetto mai nato, Ippocrate.ai, come laboratorio per capire cosa si può realizzare con l'intelligenza artificiale. Qui raccolgo quello che ho imparato, per chi vuole capire e per chi vuole costruire.</p>
+      <div class="apertura-firma">{SITO.autore}</div>
+    </div>
+    <div class="apertura-logo">
+      <img src="/lampada.png" width="600" height="600" alt="Lampada da scrivania disegnata a tratto chiaro su fondo verde scuro">
+    </div>
+  </section>
+
+  <section class="raccolte">
+    <h2 class="titolo-sezione">Raccolte</h2>
+    <div class="schede">
+      <SchedaSerie />
+      <SchedaStudio />
+    </div>
+  </section>
+
+  <section class="ultimi">
+    <h2 class="titolo-sezione">Ultimi articoli</h2>
+    <div class="righe">
+      {ultimi.map((c) => <RigaElenco {...c} />)}
+    </div>
+    {!prima.uscita && <p class="nota">La prima lezione esce il {dataEstesa(prima.data.data)}.</p>}
+    <p class="nota">Gli articoli che non fanno parte di una raccolta compariranno qui, dal più recente.</p>
+  </section>
+</Base>

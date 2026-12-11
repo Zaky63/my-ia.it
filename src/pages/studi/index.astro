@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import SchedaStudio from '../../components/SchedaStudio.astro';
+
+const descrizione = "Gli studi di my-ia.it: analisi lunghe, a capitoli, per chi sviluppa software con l'intelligenza artificiale.";
+---
+<Base titolo="Studi · my-ia.it" descrizione={descrizione}>
+  <section class="intestazione">
+    <div class="briciole"><a href="/">my-ia.it</a> / Studi</div>
+    <h1>Studi</h1>
+  </section>
+  <section class="raccolte">
+    <div class="schede">
+      <SchedaStudio livello="h2" />
+    </div>
+  </section>
+</Base>

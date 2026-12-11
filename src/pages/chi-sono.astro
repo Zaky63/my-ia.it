@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+// Il testo di presentazione si modifica in src/content/chi-sono.md.
+import { Content, rawContent } from '../content/chi-sono.md';
+import { SITO } from '../config';
+
+const segnaposto = rawContent().includes('[DA SCRIVERE');
+---
+<Base titolo="Chi sono · my-ia.it" descrizione={`Chi è ${SITO.autore} e come contattarlo.`} classe="semplice">
+  <div class="briciole"><a href="/">my-ia.it</a> / Chi sono</div>
+  <h1>Chi sono</h1>
+  <p class="sommario">{SITO.autore}</p>
+  <div class:list={['prosa', { segnaposto }]}><Content /></div>
+  <ul class="contatti">
+    <li><a href={`mailto:${SITO.email}`}>{SITO.email}</a></li>
+    <li><a href={SITO.githubUrl}>GitHub</a></li>
+    {SITO.linkedinUrl && <li><a href={SITO.linkedinUrl}>LinkedIn</a></li>}
+  </ul>
+</Base>

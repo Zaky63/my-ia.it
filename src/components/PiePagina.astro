@@ -1,0 +1,17 @@
+---
+import { SITO } from '../config';
+import Contatore from './Contatore.astro';
+
+const { testo = SITO.firma } = Astro.props;
+---
+<footer class="piede">
+  <div class="piede-interno">
+    <div class="piede-testo">{testo}</div>
+    <div class="piede-contatti">
+      <a href={`mailto:${SITO.email}`}>{SITO.email}</a>
+      <a href={SITO.githubUrl}>GitHub</a>
+      {SITO.linkedinUrl && <a href={SITO.linkedinUrl}>LinkedIn</a>}
+    </div>
+    <Contatore />
+  </div>
+</footer>

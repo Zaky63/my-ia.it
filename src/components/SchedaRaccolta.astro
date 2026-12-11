@@ -1,0 +1,26 @@
+---
+interface Props {
+  tipo: string;
+  pubblico: string;
+  titolo: string;
+  testo: string;
+  dati: string;
+  url: string;
+  azione: string;
+  scura?: boolean;
+  livello?: 'h2' | 'h3';
+}
+const { tipo, pubblico, titolo, testo, dati, url, azione, scura = false, livello: Titolo = 'h3' } = Astro.props;
+---
+<article class:list={['scheda', { scura }]}>
+  <div class="pillole">
+    <span class="piena">{tipo}</span>
+    <span class="vuota">{pubblico}</span>
+  </div>
+  <Titolo>{titolo}</Titolo>
+  <p>{testo}</p>
+  <div class="scheda-dati">{dati}</div>
+  <div class="scheda-azione">
+    <a class="pulsante" href={url}>{azione}</a>
+  </div>
+</article>

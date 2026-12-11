@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import RigaElenco from '../../components/RigaElenco.astro';
+import { articoliUsciti, urlArticolo } from '../../lib/contenuti';
+
+const articoli = await articoliUsciti();
+---
+<Base titolo="Articoli · my-ia.it" descrizione="Gli articoli di Maurizio Acampora che non fanno parte di una raccolta, dal più recente.">
+  <section class="intestazione">
+    <div class="briciole"><a href="/">my-ia.it</a> / Articoli</div>
+    <h1>Articoli</h1>
+  </section>
+  <section class="ultimi">
+    <div class="righe">
+      {articoli.map((a) => (
+        <RigaElenco data={a.data.data} titolo={a.data.titolo} raccolta="Articolo" url={urlArticolo(a)} />
+      ))}
+    </div>
+    {articoli.length === 0 && <p class="nota">Gli articoli che non fanno parte di una raccolta compariranno qui, dal più recente.</p>}
+  </section>
+</Base>

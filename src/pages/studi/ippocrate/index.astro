@@ -1,0 +1,39 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { REPO_STUDIO, STUDIO, agganci, capitoli, presentazione } from '../../../lib/studio';
+
+const elenco = await capitoli();
+const aggancio = agganci();
+const apertura = await presentazione();
+---
+<Base titolo={`${STUDIO.titolo} · my-ia.it`} descrizione={STUDIO.sommario}>
+  <section class="intestazione">
+    <div class="briciole"><a href="/">my-ia.it</a> / <a href="/studi/">Studi</a> / ippocrate.ai</div>
+    <div class="pillole">
+      <span class="piena">Studio</span>
+      <span class="vuota">Per chi sviluppa</span>
+    </div>
+    <h1>{STUDIO.titolo}</h1>
+    <div class="sommario prosa-breve" set:html={apertura} />
+    <div class="avvio">
+      <a class="pulsante" href={elenco[0].url}>Comincia dall'articolo zero →</a>
+      <a href={REPO_STUDIO}>Il repository su GitHub</a>
+    </div>
+    <p class="meta">Testo distribuito con licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)</a>.</p>
+  </section>
+
+  <section class="semplice">
+    <h2 class="titolo-sezione">I capitoli</h2>
+    <div class="blocco">
+      {elenco.map((c) => (
+        <a class="voce" href={c.url}>
+          <span class="voce-numero">{c.numero}</span>
+          <span class="voce-titolo">
+            {c.titolo}
+            {aggancio.has(c.numero) && <span class="voce-aggancio">{aggancio.get(c.numero)}</span>}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

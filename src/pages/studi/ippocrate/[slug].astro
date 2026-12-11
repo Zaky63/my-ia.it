@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import Lettura from '../../../layouts/Lettura.astro';
+import PrecedenteSuccessiva from '../../../components/PrecedenteSuccessiva.astro';
+import { minutiDiLettura } from '../../../lib/contenuti';
+import { STUDIO, agganci, capitoli } from '../../../lib/studio';
+
+export async function getStaticPaths() {
+  const elenco = await capitoli();
+  return elenco.map((capitolo, i) => ({ params: { slug: capitolo.slug }, props: { capitolo, elenco, i } }));
+}
+
+const { capitolo, elenco, i } = Astro.props;
+const { Content } = await render(capitolo.voce);
+const prec = elenco[i - 1];
+const succ = elenco[i + 1];
+const minuti = minutiDiLettura(capitolo.voce.body ?? '');
+const descrizione = agganci().get(capitolo.numero) ?? `Capitolo ${capitolo.numero} di «${STUDIO.titolo}»: ${capitolo.titolo}.`;
+const scheda = (c: typeof capitolo) => ({ etichetta: `Capitolo ${c.numero}`, titolo: c.titolo, url: c.url });
+---
+<Lettura titolo={`${capitolo.titolo} · ippocrate.ai · my-ia.it`} descrizione={descrizione}>
+  <div class="briciole"><a href="/">my-ia.it</a> / <a href={STUDIO.url}>{STUDIO.titolo}</a> / Capitolo {capitolo.numero}</div>
+  <div class="occhiello">Capitolo {capitolo.numero} di {elenco.at(-1)!.numero}</div>
+  <h1>{capitolo.titolo}</h1>
+  <div class="meta">lettura di {minuti} {minuti === 1 ? 'minuto' : 'minuti'} · <a href={capitolo.sorgente}>Sorgente su GitHub</a></div>
+
+  <div class="prosa"><Content /></div>
+
+  <PrecedenteSuccessiva nome="Capitoli vicini" precedente={prec && scheda(prec)} successiva={succ && scheda(succ)} />
+
+  <aside slot="indice" class="indice">
+    <div class="indice-titolo">In questo studio</div>
+    <div class="indice-sotto">{STUDIO.titolo}</div>
+    {elenco.map((c) => {
+      const corrente = c.slug === capitolo.slug;
+      const Tag = corrente ? 'div' : 'a';
+      return (
+        <Tag class:list={['indice-voce', { corrente }]} href={corrente ? undefined : c.url} aria-current={corrente ? 'page' : undefined}>
+          <span class="indice-numero">{c.numero}</span>
+          <span>
+            {c.titolo}
+            {corrente && <span class="indice-stato">stai leggendo questo</span>}
+          </span>
+        </Tag>
+      );
+    })}
+    <a class="indice-tutte" href={STUDIO.url}>Presentazione e indice →</a>
+  </aside>
+</Lettura>

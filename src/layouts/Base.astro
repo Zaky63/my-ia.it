@@ -1,0 +1,61 @@
+---
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/inter/latin-ext-400.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/space-grotesk/latin-ext-700.css';
+import '../styles/globale.css';
+import Testata from '../components/Testata.astro';
+import PiePagina from '../components/PiePagina.astro';
+import { SITO } from '../config';
+
+interface Props {
+  titolo: string;
+  descrizione: string;
+  /** Classi del <main>. */
+  classe?: string;
+  /** Testo a sinistra nel piè di pagina; di norma la firma. */
+  piede?: string;
+  percorso?: string;
+}
+
+const { titolo, descrizione, classe, piede, percorso = Astro.url.pathname } = Astro.props;
+const canonico = new URL(percorso, Astro.site);
+const anteprima = new URL('/anteprima.png', Astro.site);
+---
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{titolo}</title>
+  <meta name="description" content={descrizione}>
+  <link rel="canonical" href={canonico}>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title={SITO.nome} href="/rss.xml">
+  <link rel="sitemap" href="/sitemap-index.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content={SITO.nome}>
+  <meta property="og:title" content={titolo}>
+  <meta property="og:description" content={descrizione}>
+  <meta property="og:url" content={canonico}>
+  <meta property="og:image" content={anteprima}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La lampada di my-ia.it">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <Testata />
+  <main class:list={['pagina', classe]}>
+    <slot />
+  </main>
+  <PiePagina testo={piede} />
+</body>
+</html>

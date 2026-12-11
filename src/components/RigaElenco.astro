@@ -1,0 +1,11 @@
+---
+import { dataBreve, iso } from '../lib/date';
+
+interface Props { data: Date; titolo: string; raccolta: string; url: string }
+const { data, titolo, raccolta, url } = Astro.props;
+---
+<a class="riga" href={url}>
+  <time class="riga-data" datetime={iso(data)}>{dataBreve(data)}</time>
+  <span class="riga-titolo">{titolo}</span>
+  <span class="riga-raccolta">{raccolta}</span>
+</a>
