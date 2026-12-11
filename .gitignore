@@ -8,3 +8,4 @@ my-ia-materiali/
 .env.*
 *.log
 .DS_Store
+/immagini-linkedin/
