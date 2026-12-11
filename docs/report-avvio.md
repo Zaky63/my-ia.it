@@ -1,16 +1,16 @@
 # Report di avvio: sito my-ia.it
 
-11 dicembre 2026. Prima costruzione del sito, tutta in locale: nessun push, nessuna release, nessuna modifica a GitHub o al DNS.
+11 dicembre 2026. Prima costruzione del sito, fatta in locale; il push su `main` è stato autorizzato dopo. Nessuna release, nessuna modifica alle impostazioni di GitHub o al DNS.
 
 ## Cosa è stato fatto
 
 - Progetto Astro con le pagine del briefing: home, serie, lezioni, studi, studio con 11 capitoli, articoli, chi sono, 404, `rss.xml`, mappa del sito, `robots.txt`.
 - Uscita automatica per data (fuso `Europe/Rome`, forzabile con `DATA_BUILD`).
 - Contatore GoatCounter, spento finché manca il codice.
-- Workflow `.github/workflows/deploy.yml`: a ogni push su `main`, ogni giorno alle 4:15 UTC e a mano.
+- Workflow `.github/workflows/deploy.yml`: a ogni push su `main`, ogni giorno alle 4:15 UTC e a mano. Solo sui push esegue `npm run verifica` prima del build.
 - Icona del sito e immagine di anteprima ricavate dal logo.
 - `npm run studio` (clona o aggiorna lo studio) e `npm run verifica` (prova i criteri sulle tre date).
-- Revisione del codice da parte di un agente separato, che ha visto solo specifica e codice; i difetti corretti sono nell'ultimo commit di codice.
+- Revisione del codice da parte di un agente separato, che ha visto solo specifica e codice; i difetti corretti sono nel commit «Correzioni dalla revisione».
 
 ## Versioni usate
 
@@ -54,7 +54,7 @@ Serve il Node di WSL (nvm). In una shell senza nvm, `npm` è quello di Windows: 
 | Nessun dominio esterno | **Passato** | Nessuna risorsa caricata da altri domini. I link cliccabili verso GitHub e Creative Commons restano: non sono chiamate |
 | Con lo script bloccato la pagina resta integra | **Passato** | GoatCounter simulato: script bloccato, 404, risposta non valida, nessuna risposta. In tutti i casi il contatore non compare |
 | Il contatore mostra il totale delle visite | **Non verificabile** | Manca il codice vero. Con una risposta simulata il totale è disegnato correttamente (`001234`) |
-| Workflow su push e avvio manuale | **Non verificabile: da verificare dopo il push** | Mai eseguito |
+| Workflow su push e avvio manuale | **Non verificabile: da verificare dopo il push** | Si vede nella scheda Actions dopo il primo push; l'avvio manuale va provato a parte |
 | Esiste questo report | **Passato** | |
 
 ## Segnaposto rimasti
@@ -81,10 +81,17 @@ Per GoatCounter va anche attivata nel suo pannello l'opzione «Allow adding visi
 
 ## Punti aperti
 
-**Prima del push**
+**Per il primo deploy**
 
-1. Creare il repository (se non c'è già) e fare i passi 1 e 2 della sezione «Dominio»; in particolare *Settings > Pages > Source: GitHub Actions*, altrimenti il primo deploy fallisce.
-2. I commit hanno come autore l'indirizzo email personale del tuo `git config`: su un repository pubblico si vede. Se non lo vuoi, va cambiato **prima** del push.
+In *Settings > Pages*, la Source deve essere **GitHub Actions** (passi 1 e 2 della sezione «Dominio»). Se al momento del push non lo era, il job `deploy` fallisce: si imposta e si rilancia il workflow a mano.
+
+**Autore dei commit (fatto)**
+
+Tutti i commit hanno come autore e committer `Maurizio Acampora <44978062+Zaky63@users.noreply.github.com>`, riscritti prima del primo push. L'impostazione è solo nella configurazione locale di questo repository: negli altri vale ancora quella globale.
+
+**Controlli nel workflow (fatto)**
+
+`npm run verifica` gira solo sui push (`github.event_name == 'push'`), prima del build; non usa un browser, quindi è eseguita per intero. Il build pianificato e l'avvio manuale la saltano, così un errore non blocca l'uscita di una lezione. Ne segue un limite: se un push non passa i controlli non viene pubblicato subito, ma il build pianificato successivo (o un avvio manuale) pubblica comunque lo stato di `main`. Un'esecuzione rossa va quindi corretta prima del mattino dopo.
 
 **Regola dei 60 giorni (verificata)**
 
@@ -92,7 +99,6 @@ La [documentazione di GitHub](https://docs.github.com/en/actions/managing-workfl
 
 **Rischi e note**
 
-- Il workflow non esegue `npm run verifica` prima di pubblicare. Un articolo futuro con un link a una lezione non ancora uscita andrebbe online con il link rotto.
 - Le modifiche al repository dello studio arrivano sul sito al build successivo (al massimo il giorno dopo, o con un avvio manuale).
 - `npm audit`: 4 vulnerabilità moderate in `css-what`, usata da `svgo` dentro Astro in fase di build. La correzione proposta da npm declassa Astro: non applicata.
 - Nella home il testo del mockup scrive «Ippocrate.ai» maiuscolo, il resto del sito «ippocrate.ai». Lasciato com'è.

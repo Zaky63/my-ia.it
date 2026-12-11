@@ -32,6 +32,18 @@ jobs:
           repository: Zaky63/ippocrate-ai-postmortem
           path: esterni/postmortem
           persist-credentials: false
+      # I controlli girano solo sui push: il build pianificato e l'avvio manuale li saltano,
+      # così un errore non blocca l'uscita di una lezione.
+      - name: Node per i controlli
+        if: github.event_name == 'push'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Controlli sul sito
+        if: github.event_name == 'push'
+        run: |
+          npm ci
+          npm run verifica
       - name: Build e artefatto per Pages
         uses: withastro/action@v6
         with:
