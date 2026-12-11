@@ -1,0 +1,195 @@
+// Prova in locale i criteri di accettazione del briefing: un build per ciascuna data, poi controlli sull'HTML.
+// Uso: npm run verifica   (richiede "npm run studio")
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const SITO = 'https://my-ia.it';
+// Il primo è noto e innocuo; il secondo lo provoca il --force usato qui sotto.
+const AVVISI_NOTI = ['No files found matching "*.md" in directory "src/content/articoli"', 'data store cleared (force)'];
+const SCENARI = [
+  { data: '2026-12-11', uscite: 0 },
+  { data: '2026-12-17', uscite: 3 },
+  { data: '2027-02-25', uscite: 30 },
+];
+
+let falliti = 0;
+function controlla(nome, errori) {
+  const elenco = [errori].flat().filter(Boolean);
+  if (elenco.length) falliti++;
+  console.log(`${elenco.length ? 'FALLITO' : 'ok     '}  ${nome}`);
+  for (const e of elenco.slice(0, 8)) console.log(`           ${e}`);
+  if (elenco.length > 8) console.log(`           … e altri ${elenco.length - 8}`);
+}
+
+const file = (cartella) =>
+  readdirSync(cartella, { recursive: true })
+    .map((f) => join(cartella, f))
+    .filter((f) => statSync(f).isFile());
+
+const ENTITA = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const decodifica = (s) =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (tutto, e) => {
+    if (e[0] !== '#') return ENTITA[e] ?? tutto;
+    return String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)));
+  });
+const testoDi = (html) => decodifica(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+
+// Le lezioni di partenza, lette direttamente dai file.
+const lezioni = readdirSync('src/content/lezioni')
+  .filter((f) => f.endsWith('.md'))
+  .sort()
+  .map((f) => {
+    const [, testa, corpo] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(readFileSync(join('src/content/lezioni', f), 'utf8'));
+    const campo = (nome) => new RegExp(`^${nome}: (.*)$`, 'm').exec(testa)?.[1];
+    const stringa = (nome) => (campo(nome) ? JSON.parse(campo(nome)) : undefined);
+    return {
+      slug: f.slice(0, -3),
+      data: campo('data'),
+      titolo: stringa('titolo'),
+      gancio: stringa('gancio'),
+      ricordare: stringa('ricordare'),
+      prossima: stringa('prossima'),
+      paragrafi: corpo.trim().split(/\n\s*\n/).map((p) => p.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()),
+    };
+  });
+
+for (const { data, uscite } of SCENARI) {
+  console.log(`\n== DATA_BUILD=${data}`);
+  const dist = join('.scratch', `dist-${data}`);
+  const build = spawnSync('node_modules/.bin/astro', ['build', '--force', '--outDir', dist], {
+    env: { ...process.env, DATA_BUILD: data, ASTRO_TELEMETRY_DISABLED: '1' },
+    encoding: 'utf8',
+  });
+  const uscita = build.stdout + build.stderr;
+  controlla('build senza errori', build.status === 0 ? [] : uscita.split('\n').slice(-20));
+  if (build.status !== 0) continue;
+  controlla(
+    'nessun avviso (a parte quello noto sulla cartella articoli vuota)',
+    uscita.split('\n').filter((r) => /\bWARN\b/.test(r) && !AVVISI_NOTI.some((a) => r.includes(a))),
+  );
+
+  const tutti = file(dist);
+  const pagine = tutti.filter((f) => f.endsWith('.html')).map((f) => ({ f: relative(dist, f), html: readFileSync(f, 'utf8') }));
+  const leggi = (f) => (existsSync(join(dist, f)) ? readFileSync(join(dist, f), 'utf8') : '');
+
+  const attese = lezioni.filter((l) => l.data <= data);
+  const create = pagine.map((p) => /^lezioni\/([^/]+)\/index\.html$/.exec(p.f)?.[1]).filter(Boolean).sort();
+  controlla(`pagine delle lezioni: esattamente le prime ${uscite}`, [
+    attese.length !== uscite && `dai file risultano ${attese.length} lezioni uscite`,
+    JSON.stringify(create) !== JSON.stringify(attese.map((l) => l.slug)) && `trovate: ${create.join(', ')}`,
+  ]);
+
+  const serie = leggi('lezioni/index.html');
+  const inArrivo = serie.match(/in arrivo · /g)?.length ?? 0;
+  const collegate = [...serie.matchAll(/<a class="voce" href="\/lezioni\/([^/"]+)\/"/g)].map((m) => m[1]);
+  controlla(`pagina della serie: ${uscite} con link, ${30 - uscite} in arrivo, avanzamento coerente`, [
+    inArrivo !== 30 - uscite && `"in arrivo": ${inArrivo}`,
+    JSON.stringify(collegate) !== JSON.stringify(attese.map((l) => l.slug)) && `lezioni collegate: ${collegate.length}`,
+    !testoDi(serie).includes(`${uscite} lezioni pubblicate su 30`) && 'conteggio errato',
+    !serie.includes(`width: ${(uscite / 30) * 100}%`) && 'barra errata',
+  ]);
+
+  const testi = [];
+  for (const [i, l] of lezioni.entries()) {
+    if (l.data > data) continue;
+    const html = leggi(`lezioni/${l.slug}/index.html`);
+    const prosa = /<div class="prosa" data-testo>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '';
+    const paragrafi = [...prosa.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => testoDi(m[1]));
+    if (JSON.stringify(paragrafi) !== JSON.stringify(l.paragrafi)) testi.push(`${l.slug}: il testo differisce`);
+    if (prosa.replace(/<p>[\s\S]*?<\/p>/g, '').trim()) testi.push(`${l.slug}: nel testo c'è altro oltre ai paragrafi`);
+    const campo = (classe) => testoDi(new RegExp(`class="${classe}">([\\s\\S]*?)</`).exec(html)?.[1] ?? '');
+    if (testoDi(/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '') !== l.titolo) testi.push(`${l.slug}: titolo`);
+    if (campo('gancio') !== l.gancio) testi.push(`${l.slug}: gancio`);
+    if (campo('ricordare-testo') !== l.ricordare) testi.push(`${l.slug}: ricordare`);
+    if (l.prossima && campo('vicina-anticipo') !== l.prossima) testi.push(`${l.slug}: prossima`);
+    const succ = lezioni[i + 1];
+    if (succ && succ.data > data) {
+      if (!/<div class="vicina successiva">/.test(html)) testi.push(`${l.slug}: la successiva non uscita non deve essere un link`);
+      if (!testoDi(/<div class="vicina successiva">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '').includes('in arrivo')) testi.push(`${l.slug}: manca "in arrivo"`);
+    }
+    if (!testoDi(html).includes("Scritto a quattro mani con Claude")) testi.push(`${l.slug}: manca la firma`);
+  }
+  controlla(`testo e campi delle ${uscite} lezioni uguali ai file`, testi);
+
+  const rss = leggi('rss.xml');
+  const mappa = tutti.filter((f) => /sitemap-\d+\.xml$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('');
+  const indirizzi = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}>${SITO}(/lezioni/[^<]+/)</${tag}>`, 'g'))].map((m) => m[1]).sort();
+  const urlAttesi = JSON.stringify(attese.map((l) => `/lezioni/${l.slug}/`));
+  controlla('feed e mappa del sito: solo le lezioni uscite', [
+    !rss.includes('<rss') && 'manca rss.xml',
+    JSON.stringify(indirizzi(rss, 'link')) !== urlAttesi && 'feed non coerente',
+    JSON.stringify(indirizzi(mappa, 'loc')) !== urlAttesi && 'mappa non coerente',
+    mappa.includes('/404') && 'la pagina 404 è nella mappa',
+  ]);
+
+  const home = leggi('index.html');
+  const ultimi = [...home.matchAll(/<a class="riga" href="([^"]+)"/g)].map((m) => m[1]);
+  const ultimiAttesi = attese.slice(-5).reverse().map((l) => `/lezioni/${l.slug}/`);
+  controlla('home: i cinque contenuti più recenti', JSON.stringify(ultimi) !== JSON.stringify(ultimiAttesi) && `trovati: ${ultimi.join(', ')}`);
+
+  const numeri = [...leggi('studi/ippocrate/index.html').matchAll(/<a class="voce" href="\/studi\/ippocrate\/(\d+)-/g)].map((m) => Number(m[1]));
+  const capitoli = pagine.filter((p) => /^studi\/ippocrate\/\d+-[^/]+\/index\.html$/.test(p.f));
+  const sorgenti = readdirSync('esterni/postmortem/studio').filter((f) => f.endsWith('.md')).length;
+  controlla(`studio: ${sorgenti} capitoli in ordine da 0 a ${sorgenti - 1}`, [
+    capitoli.length !== sorgenti && `pagine: ${capitoli.length}`,
+    JSON.stringify(numeri) !== JSON.stringify([...Array(sorgenti).keys()]) && `ordine: ${numeri.join(' ')}`,
+  ]);
+
+  const rotti = [];
+  const esterni = [];
+  const intestazioni = [];
+  const esiste = (percorso) => {
+    const p = join(dist, decodeURIComponent(percorso));
+    return existsSync(p) && (statSync(p).isFile() || existsSync(join(p, 'index.html')));
+  };
+  const bersaglio = (percorso) => (percorso.endsWith('/') ? join(percorso, 'index.html') : percorso);
+  for (const { f, html } of pagine) {
+    for (const [, tag, attributi] of html.matchAll(/<([a-z][\w-]*)\b([^>]*)>/g)) {
+      for (const [, nome, grezzo] of attributi.matchAll(/\s(href|src|srcset|content|action|poster)="([^"]*)"/g)) {
+        const valore = decodifica(grezzo);
+        if (nome === 'content' && !/^(https?:)?\/\//.test(valore)) continue;
+        const locale = valore.startsWith(SITO) ? valore.slice(SITO.length) || '/' : valore;
+        // Risorse che il browser carica da solo; i link <a> verso l'esterno non sono chiamate.
+        const risorsa =
+          nome !== 'href' ? nome !== 'content' || /^https?:/.test(valore)
+          : tag === 'link' && /rel="(stylesheet|icon|apple-touch-icon|preload|modulepreload|preconnect|dns-prefetch)"/.test(attributi);
+        if (/^(https?:)?\/\//.test(locale)) {
+          if (risorsa) esterni.push(`${f}: <${tag}> ${valore}`);
+          continue;
+        }
+        if (/^(mailto|tel):/.test(locale)) continue;
+        const [percorso, ancora] = locale.split('#');
+        if (percorso && !percorso.startsWith('/')) rotti.push(`${f}: percorso relativo "${valore}"`);
+        else if (percorso && !esiste(percorso)) rotti.push(`${f}: ${valore}`);
+        else if (ancora && !leggi(percorso ? bersaglio(percorso) : f).includes(`id="${decodeURIComponent(ancora)}"`)) rotti.push(`${f}: ancora ${valore}`);
+      }
+    }
+    const conta = (re) => html.match(re)?.length ?? 0;
+    for (const [cosa, re] of [
+      ['un solo h1', /<h1[\s>]/g],
+      ['title', /<title>[^<]+<\/title>/g],
+      ['descrizione', /<meta name="description" content="[^"]+"/g],
+      ['indirizzo canonico', /<link rel="canonical" href="https:\/\/my-ia\.it\//g],
+      ['immagine di anteprima', /<meta property="og:image" content="https:\/\/my-ia\.it\/anteprima\.png"/g],
+      ['lang="it"', /<html lang="it">/g],
+    ]) {
+      if (conta(re) !== 1) intestazioni.push(`${f}: ${cosa} (${conta(re)})`);
+    }
+  }
+  for (const f of tutti.filter((f) => /\.(css|html)$/.test(f))) {
+    for (const [, url] of readFileSync(f, 'utf8').matchAll(/(?:url\(|@import )["']?((?:https?:)?\/\/[^"')\s]+)/g)) {
+      esterni.push(`${relative(dist, f)}: ${url}`);
+    }
+    for (const [, url] of readFileSync(f, 'utf8').matchAll(f.endsWith('.css') ? /url\(["']?(\/[^"')]+)/g : /(?!)/g)) {
+      if (!esiste(url)) rotti.push(`${relative(dist, f)}: ${url}`);
+    }
+  }
+  controlla('nessun link interno rotto', rotti);
+  controlla('nessuna risorsa da domini esterni', esterni);
+  controlla('ogni pagina: un h1, title, descrizione, canonico, anteprima, lang', intestazioni);
+  controlla('servizio: 404, robots.txt, CNAME', ['404.html', 'robots.txt', 'CNAME', 'sitemap-index.xml'].filter((f) => !existsSync(join(dist, f))));
+}
+
+console.log(falliti ? `\n${falliti} controlli falliti` : '\nTutti i controlli passano');
+process.exit(falliti ? 1 : 0);
