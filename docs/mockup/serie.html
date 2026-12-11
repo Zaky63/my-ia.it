@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>my-ia.it, la serie Ma cos'è un'IA?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FAF7F0}
+a{color:#2F5D4A}a:hover{color:#1F2B27}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1F2B27; background: #FAF7F0; min-height: 100vh">
+
+<header style="border-bottom: 1px solid #DDD6C8">
+<div style="max-width: 1040px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; justify-content: space-between">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; color: #1F2B27; text-decoration: none; padding: 8px 0">my-ia<span style="color: #2F5D4A">.it</span></a>
+<nav style="display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 16px; font-weight: 500">
+<a href="Serie.dc.html" style="color: #2F5D4A; text-decoration: none; padding: 12px 0">Serie</a>
+<a href="Main.dc.html" style="color: #1F2B27; text-decoration: none; padding: 12px 0">Studi</a>
+<a href="Main.dc.html" style="color: #1F2B27; text-decoration: none; padding: 12px 0">Articoli</a>
+<a href="Main.dc.html" style="color: #1F2B27; text-decoration: none; padding: 12px 0">Chi sono</a>
+</nav>
+</div>
+</header>
+
+<main style="max-width: 1040px; margin: 0 auto; padding: 0 32px">
+
+<section style="padding: 40px 0 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 15px; color: #4A5750"><a href="Main.dc.html">my-ia.it</a> / Serie</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; font-weight: 600">
+<span style="padding: 5px 12px; border-radius: 999px; background: #1F2B27; color: #F3EEE4">Serie</span>
+<span style="padding: 5px 12px; border-radius: 999px; border: 1px solid #2F5D4A; color: #2F5D4A">Per tutti</span>
+</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 56px; line-height: 1.08; letter-spacing: -0.02em">Ma cos'è un'IA?</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.55; color: #37423D; max-width: 720px">Trenta lezioni brevi per capire come funziona l'intelligenza artificiale, senza prerequisiti e senza gergo. Vanno lette in ordine: ogni lezione usa solo concetti già spiegati.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center">
+<a href="Lezione.dc.html" style="display: inline-block; padding: 14px 22px; border-radius: 10px; background: #1F2B27; color: #F3EEE4; font-weight: 600; font-size: 16px; text-decoration: none">Comincia dalla lezione 1 →</a>
+<span style="font-size: 15px; color: #4A5750">Una nuova lezione ogni martedì, giovedì e sabato</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 720px; padding-top: 8px">
+<div style="font-size: 15px; font-weight: 600">3 lezioni pubblicate su 30</div>
+<div role="img" aria-label="3 lezioni pubblicate su 30" style="height: 8px; border-radius: 999px; background: #DDD6C8">
+<div style="width: 10%; height: 8px; border-radius: 999px; background: #1F2B27"></div>
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 40px 48px; align-items: start; padding-bottom: 80px">
+<sc-for list="{{ blocks }}" as="b" hint-placeholder-count="5">
+<div style="min-width: 0; display: flex; flex-direction: column">
+<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">{{ b.label }}</h2>
+<sc-for list="{{ b.lessons }}" as="l" hint-placeholder-count="6">
+<sc-if value="{{ l.pub }}" hint-placeholder-val="{{ true }}">
+<a href="Lezione.dc.html" style="display: flex; gap: 16px; align-items: baseline; padding: 13px 0; border-top: 1px solid #DDD6C8; color: #1F2B27; text-decoration: none">
+<span style="flex: 0 0 28px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; color: #2F5D4A">{{ l.n }}</span>
+<span style="flex: 1 1 auto; min-width: 0; font-size: 17px; line-height: 1.4; font-weight: 600">{{ l.title }}</span>
+<span style="font-size: 14px; color: #4A5750; white-space: nowrap">{{ l.when }}</span>
+</a>
+</sc-if>
+<sc-if value="{{ l.todo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 16px; align-items: baseline; padding: 13px 0; border-top: 1px solid #DDD6C8; color: #4A5750">
+<span style="flex: 0 0 28px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px">{{ l.n }}</span>
+<span style="flex: 1 1 auto; min-width: 0; font-size: 17px; line-height: 1.4">{{ l.title }}</span>
+<span style="font-size: 14px; white-space: nowrap">{{ l.soon }}</span>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</sc-for>
+</section>
+
+</main>
+
+<footer style="border-top: 1px solid #DDD6C8; background: #F3EEE4">
+<div style="max-width: 1040px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: center; justify-content: space-between; font-size: 15px; line-height: 1.5; color: #37423D">
+<div style="flex: 1 1 420px; min-width: 0">Scritto a quattro mani con Claude. Le scelte, e la responsabilità di quello che c'è scritto, sono mie.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 0 24px; font-weight: 600">
+<a href="mailto:m.acampora@my-ia.it" style="padding: 12px 0">m.acampora@my-ia.it</a>
+<a href="https://github.com/Zaky63" style="padding: 12px 0">GitHub</a>
+<a href="Main.dc.html" style="padding: 12px 0">LinkedIn</a>
+</div>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1980}}'>
+class Component extends DCLogic {
+renderVals() {
+const titles = ["Cos'è davvero l'IA", "Programma classico o programma che impara", "I dati: la materia prima", "Il modello: cosa resta dopo aver imparato", "Addestramento e utilizzo", "I tre modi di imparare", "Il neurone artificiale", "Le reti neurali", "Imparare dagli errori", "Imparare a memoria o capire", "Deep learning: perché “profondo”", "Perché servono le GPU", "L'IA generativa", "I modelli linguistici", "I token", "Gli embedding", "L'attenzione e i Transformer", "La finestra di contesto", "Il prompt", "Le allucinazioni", "La temperatura", "RAG: l'esame con il libro aperto", "Il fine-tuning", "Gli agenti", "Immagini, voce e video", "I bias", "Privacy e dati", "Come si valuta un'IA", "Cosa l'IA non sa fare", "Da dove cominciare"];
+const dates = ["12 dic", "15 dic", "17 dic", "19 dic", "22 dic", "29 dic", "2 gen", "5 gen", "7 gen", "9 gen", "12 gen", "14 gen", "16 gen", "19 gen", "21 gen", "23 gen", "26 gen", "28 gen", "30 gen", "2 feb", "4 feb", "6 feb", "9 feb", "11 feb", "13 feb", "16 feb", "18 feb", "20 feb", "23 feb", "25 feb"];
+const names = ["Le basi", "Come impara", "L'IA che parla", "Usarla bene", "Limiti e responsabilità"];
+const published = 3;
+const blocks = names.map(function (name, bi) {
+return {
+label: (bi + 1) + " · " + name,
+lessons: titles.slice(bi * 6, bi * 6 + 6).map(function (t, i) {
+const n = bi * 6 + i + 1;
+return { n: n, title: t, pub: n <= published, todo: n > published, when: dates[n - 1], soon: "in arrivo · " + dates[n - 1] };
+})
+};
+});
+return { blocks: blocks };
+}
+}
+</script>
+</body>
+</html>
