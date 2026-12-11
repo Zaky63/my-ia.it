@@ -3,7 +3,7 @@ export const SITO = {
   /** Codice del sito su goatcounter.com (la parte prima di ".goatcounter.com"). Vuoto: nessun contatore. */
   goatcounterCode: '',
   /** Indirizzo completo del profilo LinkedIn. Vuoto: nessun link nel piè di pagina e in "Chi sono". */
-  linkedinUrl: '',
+  linkedinUrl: 'https://www.linkedin.com/in/maurizio-acampora-b91159/',
   /** Riga di licenza sotto ogni lezione, per esempio "Testo con licenza CC BY 4.0". Vuoto: nessuna riga. */
   licenzaLezioni: '',
 
