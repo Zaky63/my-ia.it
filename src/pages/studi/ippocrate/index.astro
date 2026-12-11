@@ -1,5 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Licenza from '../../../components/Licenza.astro';
+import { CC_BY_4 } from '../../../config';
 import { REPO_STUDIO, STUDIO, agganci, capitoli, presentazione } from '../../../lib/studio';
 
 const elenco = await capitoli();
@@ -19,7 +21,7 @@ const apertura = await presentazione();
       <a class="pulsante" href={elenco[0].url}>Comincia dall'articolo zero →</a>
       <a href={REPO_STUDIO}>Il repository su GitHub</a>
     </div>
-    <p class="meta">Testo distribuito con licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)</a>.</p>
+    <Licenza class="meta" {...CC_BY_4} />
   </section>
 
   <section class="semplice">

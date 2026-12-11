@@ -62,7 +62,6 @@ Serve il Node di WSL (nvm). In una shell senza nvm, `npm` è quello di Windows: 
 | Dove | Cosa | Effetto oggi |
 | --- | --- | --- |
 | `src/config.ts` → `goatcounterCode` | codice del sito GoatCounter | né script né contatore |
-| `src/config.ts` → `licenzaLezioni` | riga di licenza | nessuna riga sotto le lezioni |
 
 Per GoatCounter va anche attivata nel suo pannello l'opzione «Allow adding visitor counts on your website». Il totale che restituisce può essere in ritardo fino a quattro ore.
 

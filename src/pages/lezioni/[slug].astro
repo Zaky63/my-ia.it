@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Lettura from '../../layouts/Lettura.astro';
+import Licenza from '../../components/Licenza.astro';
 import PrecedenteSuccessiva from '../../components/PrecedenteSuccessiva.astro';
 import { SITO } from '../../config';
 import { minutiDiLettura, tutteLeLezioni, urlLezione } from '../../lib/contenuti';
@@ -52,7 +53,7 @@ const minuti = minutiDiLettura(`${gancio} ${lezione.body}`);
   />
 
   <p class="firma">{SITO.firma}</p>
-  {SITO.licenzaLezioni && <p class="licenza">{SITO.licenzaLezioni}</p>}
+  {SITO.licenzaLezioni && <Licenza class="licenza" {...SITO.licenzaLezioni} />}
 
   <aside slot="indice" class="indice">
     <div class="indice-titolo">In questa serie</div>

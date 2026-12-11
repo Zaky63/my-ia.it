@@ -1,11 +1,21 @@
 // Dati da completare. Con la stringa vuota la parte corrispondente del sito non compare.
+export interface Licenza {
+  nome: string;
+  url: string;
+}
+
+export const CC_BY_4: Licenza = {
+  nome: 'Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)',
+  url: 'https://creativecommons.org/licenses/by/4.0/deed.it',
+};
+
 export const SITO = {
   /** Codice del sito su goatcounter.com (la parte prima di ".goatcounter.com"). Vuoto: nessun contatore. */
   goatcounterCode: '',
   /** Indirizzo completo del profilo LinkedIn. Vuoto: nessun link nel piè di pagina e in "Chi sono". */
   linkedinUrl: 'https://www.linkedin.com/in/maurizio-acampora-b91159/',
-  /** Riga di licenza sotto ogni lezione, per esempio "Testo con licenza CC BY 4.0". Vuoto: nessuna riga. */
-  licenzaLezioni: '',
+  /** Licenza del testo delle lezioni, mostrata sotto ognuna. Con la stringa vuota: nessuna riga. */
+  licenzaLezioni: CC_BY_4 as Licenza | '',
 
   nome: 'my-ia.it',
   autore: 'Maurizio Acampora',
