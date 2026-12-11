@@ -1,0 +1,49 @@
+# Base: https://docs.astro.build/en/guides/deploy/github (consultata l'11 dicembre 2026)
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Ogni giorno alle 4:15 UTC: le 5:15 italiane in inverno, le 6:15 in estate.
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Rome
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Checkout dello studio (sola lettura)
+        uses: actions/checkout@v7
+        with:
+          repository: Zaky63/ippocrate-ai-postmortem
+          path: esterni/postmortem
+          persist-credentials: false
+      - name: Build e artefatto per Pages
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica su GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
