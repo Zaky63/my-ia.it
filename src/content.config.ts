@@ -21,7 +21,8 @@ const lezioni = defineCollection({
 
 // I capitoli non hanno intestazione: ordine dal nome del file, titolo dal primo titolo del testo.
 const studio = defineCollection({
-  loader: glob({ pattern: '*.md', base: './esterni/postmortem/studio' }),
+  // Solo i file con il prefisso numerico: un README o un appunto aggiunto a studio/ non deve fermare il build.
+  loader: glob({ pattern: '[0-9]*_*.md', base: './esterni/postmortem/studio' }),
 });
 
 const articoli = defineCollection({

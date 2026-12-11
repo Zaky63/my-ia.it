@@ -3,6 +3,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { riscriviLink } from '../src/lib/remark-studio.mjs';
+import { REPO_STUDIO } from '../src/lib/repo-studio.mjs';
 
 const SITO = 'https://my-ia.it';
 // Il primo è noto e innocuo; il secondo lo provoca il --force usato qui sotto.
@@ -53,6 +55,35 @@ const lezioni = readdirSync('src/content/lezioni')
       paragrafi: corpo.trim().split(/\n\s*\n/).map((p) => p.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()),
     };
   });
+
+// Gli articoli, per la home: data e indirizzo.
+const articoli = readdirSync('src/content/articoli')
+  .filter((f) => f.endsWith('.md'))
+  .map((f) => ({
+    data: /^data: (\S+)/m.exec(readFileSync(join('src/content/articoli', f), 'utf8'))?.[1],
+    url: `/articoli/${f.slice(0, -3)}/`,
+  }));
+
+// I capitoli di oggi non hanno link fra loro: la riscrittura si prova su casi scritti qui.
+console.log('== link dello studio');
+const CASI = [
+  ['04_le_citazioni_inventate.md', '/studi/ippocrate/4-le-citazioni-inventate/'],
+  ['04_le_citazioni_inventate.md#x', '/studi/ippocrate/4-le-citazioni-inventate/#x'],
+  [`${REPO_STUDIO}/blob/main/studio/10_cosa_rifarei_e_cosa_lasciamo.md`, '/studi/ippocrate/10-cosa-rifarei-e-cosa-lasciamo/'],
+  ['99_capitolo_che_non_esiste.md', `${REPO_STUDIO}/blob/main/studio/99_capitolo_che_non_esiste.md`],
+  ['../strumenti/README.md', `${REPO_STUDIO}/blob/main/strumenti/README.md`],
+  ['../strumenti', `${REPO_STUDIO}/tree/main/strumenti`],
+  ['../', `${REPO_STUDIO}/tree/main/`],
+  ['https://example.org/x', 'https://example.org/x'],
+  ['#ancora', '#ancora'],
+];
+controlla(
+  'capitoli verso pagine del sito, altri file verso GitHub',
+  CASI.map(([da, atteso]) => {
+    const avuto = riscriviLink(da, 'studio');
+    return avuto !== atteso && `${da} -> ${avuto}`;
+  }),
+);
 
 for (const { data, uscite } of SCENARI) {
   console.log(`\n== DATA_BUILD=${data}`);
@@ -125,12 +156,15 @@ for (const { data, uscite } of SCENARI) {
 
   const home = leggi('index.html');
   const ultimi = [...home.matchAll(/<a class="riga" href="([^"]+)"/g)].map((m) => m[1]);
-  const ultimiAttesi = attese.slice(-5).reverse().map((l) => `/lezioni/${l.slug}/`);
+  const ultimiAttesi = [...attese.map((l) => ({ data: l.data, url: `/lezioni/${l.slug}/` })), ...articoli.filter((a) => a.data <= data)]
+    .sort((a, b) => b.data.localeCompare(a.data))
+    .slice(0, 5)
+    .map((c) => c.url);
   controlla('home: i cinque contenuti più recenti', JSON.stringify(ultimi) !== JSON.stringify(ultimiAttesi) && `trovati: ${ultimi.join(', ')}`);
 
   const numeri = [...leggi('studi/ippocrate/index.html').matchAll(/<a class="voce" href="\/studi\/ippocrate\/(\d+)-/g)].map((m) => Number(m[1]));
   const capitoli = pagine.filter((p) => /^studi\/ippocrate\/\d+-[^/]+\/index\.html$/.test(p.f));
-  const sorgenti = readdirSync('esterni/postmortem/studio').filter((f) => f.endsWith('.md')).length;
+  const sorgenti = readdirSync('esterni/postmortem/studio').filter((f) => /^\d+_.+\.md$/.test(f)).length;
   controlla(`studio: ${sorgenti} capitoli in ordine da 0 a ${sorgenti - 1}`, [
     capitoli.length !== sorgenti && `pagine: ${capitoli.length}`,
     JSON.stringify(numeri) !== JSON.stringify([...Array(sorgenti).keys()]) && `ordine: ${numeri.join(' ')}`,

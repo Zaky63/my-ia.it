@@ -19,12 +19,13 @@ export function riscriviLink(url, cartella) {
     : posix.normalize(posix.join(cartella, senzaAncora));
   if (bersaglio.startsWith('..')) throw new Error(`Link che esce dal repository dello studio: ${url}`);
 
-  const capitolo = CAPITOLO.exec(bersaglio);
+  const locale = join(CARTELLA_STUDIO, bersaglio);
+  // Un capitolo non ancora presente non ha una pagina: il link resta su GitHub.
+  const capitolo = existsSync(locale) && CAPITOLO.exec(bersaglio);
   if (capitolo) return `/studi/ippocrate/${daNomeCapitolo(capitolo[1]).slug}/${ancora}`;
 
-  const locale = join(CARTELLA_STUDIO, bersaglio);
   const tipo = existsSync(locale) && statSync(locale).isDirectory() ? 'tree' : 'blob';
-  return `${REPO_STUDIO}/${tipo}/main/${bersaglio === '.' ? '' : bersaglio}${ancora}`;
+  return `${REPO_STUDIO}/${tipo}/main/${bersaglio.replace(/^\.\/?$/, '')}${ancora}`;
 }
 
 export default function remarkStudio() {

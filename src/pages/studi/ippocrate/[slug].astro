@@ -15,12 +15,16 @@ const { Content } = await render(capitolo.voce);
 const prec = elenco[i - 1];
 const succ = elenco[i + 1];
 const minuti = minutiDiLettura(capitolo.voce.body ?? '');
-const descrizione = agganci().get(capitolo.numero) ?? `Capitolo ${capitolo.numero} di «${STUDIO.titolo}»: ${capitolo.titolo}.`;
+// Le righe del README cominciano in minuscolo, perché seguono i due punti.
+const aggancio = agganci().get(capitolo.numero);
+const descrizione = aggancio
+  ? aggancio[0].toUpperCase() + aggancio.slice(1)
+  : `Capitolo ${capitolo.numero} di «${STUDIO.titolo}»: ${capitolo.titolo}.`;
 const scheda = (c: typeof capitolo) => ({ etichetta: `Capitolo ${c.numero}`, titolo: c.titolo, url: c.url });
 ---
 <Lettura titolo={`${capitolo.titolo} · ippocrate.ai · my-ia.it`} descrizione={descrizione}>
   <div class="briciole"><a href="/">my-ia.it</a> / <a href={STUDIO.url}>{STUDIO.titolo}</a> / Capitolo {capitolo.numero}</div>
-  <div class="occhiello">Capitolo {capitolo.numero} di {elenco.at(-1)!.numero}</div>
+  <div class="occhiello">Capitolo {capitolo.numero}</div>
   <h1>{capitolo.titolo}</h1>
   <div class="meta">lettura di {minuti} {minuti === 1 ? 'minuto' : 'minuti'} · <a href={capitolo.sorgente}>Sorgente su GitHub</a></div>
 

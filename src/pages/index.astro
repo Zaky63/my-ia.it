@@ -4,11 +4,12 @@ import SchedaSerie from '../components/SchedaSerie.astro';
 import SchedaStudio from '../components/SchedaStudio.astro';
 import RigaElenco from '../components/RigaElenco.astro';
 import { SITO } from '../config';
-import { tutteLeLezioni, ultimiContenuti } from '../lib/contenuti';
+import { articoliUsciti, tutteLeLezioni, ultimiContenuti } from '../lib/contenuti';
 import { dataEstesa } from '../lib/date';
 
 const ultimi = (await ultimiContenuti()).slice(0, 5);
 const prima = (await tutteLeLezioni())[0];
+const senzaArticoli = (await articoliUsciti()).length === 0;
 ---
 <Base titolo="my-ia.it · Appunti di un laboratorio sull'intelligenza artificiale" descrizione={SITO.descrizione}>
   <section class="apertura">
@@ -37,6 +38,6 @@ const prima = (await tutteLeLezioni())[0];
       {ultimi.map((c) => <RigaElenco {...c} />)}
     </div>
     {!prima.uscita && <p class="nota">La prima lezione esce il {dataEstesa(prima.data.data)}.</p>}
-    <p class="nota">Gli articoli che non fanno parte di una raccolta compariranno qui, dal più recente.</p>
+    {senzaArticoli && <p class="nota">Gli articoli che non fanno parte di una raccolta compariranno qui, dal più recente.</p>}
   </section>
 </Base>
