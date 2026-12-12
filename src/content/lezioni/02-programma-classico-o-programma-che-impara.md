@@ -19,4 +19,4 @@ Quando serve l'uno e quando l'altro? Calcolare una busta paga ha regole precise:
 
 **Cosa non è.** Il machine learning non è “più intelligente” del software classico. È un attrezzo diverso, utile quando le regole non si riescono a scrivere.
 
-**Perché ti serve.** Davanti a un problema di lavoro, la prima domanda è questa. Le regole le conosco già? Allora probabilmente l'IA non mi serve.
+**Perché ti serve.** In molti problemi di lavoro convivono le due parti. Per leggere una fattura scritta a mano servono gli esempi, per calcolarne l'IVA basta la ricetta. Capire dove passa il confine ti dice dove l'IA aiuta davvero e dove un programma classico fa meglio, spendendo meno.
