@@ -7,7 +7,7 @@
 - Progetto Astro con le pagine del briefing: home, serie, lezioni, studi, studio con 11 capitoli, articoli, chi sono, 404, `rss.xml`, mappa del sito, `robots.txt`.
 - Uscita automatica per data (fuso `Europe/Rome`, forzabile con `DATA_BUILD`).
 - Conteggio delle visite con GoatCounter (codice `my-ia`): sul sito non compare alcun numero, i totali si leggono nel pannello.
-- Workflow `.github/workflows/deploy.yml`: a ogni push su `main`, ogni giorno alle 4:15 UTC e a mano. Solo sui push esegue `npm run verifica` prima del build.
+- Workflow `.github/workflows/deploy.yml`: a ogni push su `main`, tre volte ogni mattina (4:37, 6:23 e 7:41 UTC, cioè 5:37, 7:23 e 8:41 in inverno) e a mano. Solo sui push esegue `npm run verifica` prima del build.
 - Icona del sito e immagine di anteprima ricavate dal logo.
 - `npm run studio` (clona o aggiorna lo studio) e `npm run verifica` (prova i criteri sulle tre date).
 - Revisione del codice da parte di un agente separato, che ha visto solo specifica e codice; i difetti corretti sono nel commit «Correzioni dalla revisione».
@@ -94,6 +94,7 @@ La [documentazione di GitHub](https://docs.github.com/en/actions/managing-workfl
 
 **Rischi e note**
 
+- **Build pianificato non partito (12 dicembre 2026):** il cron delle 4:15 UTC non ha prodotto nessuna esecuzione `schedule` (l'elenco di Actions mostra solo push e avvii manuali) e la lezione 1 è uscita con un avvio manuale alle 19:05 UTC. Per questo i build pianificati ora sono tre al mattino; GitHub può comunque ritardarli o scartarli, e se tutti e tre mancano si lancia il workflow a mano.
 - Le modifiche al repository dello studio arrivano sul sito al build successivo (al massimo il giorno dopo, o con un avvio manuale).
 - `npm audit`: 4 vulnerabilità moderate in `css-what`, usata da `svgo` dentro Astro in fase di build. La correzione proposta da npm declassa Astro: non applicata.
 - Nella home il testo del mockup scrive «Ippocrate.ai» maiuscolo, il resto del sito «ippocrate.ai». Lasciato com'è.

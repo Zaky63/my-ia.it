@@ -5,8 +5,14 @@ on:
   push:
     branches: [main]
   schedule:
-    # Ogni giorno alle 4:15 UTC: le 5:15 italiane in inverno, le 6:15 in estate.
-    - cron: '15 4 * * *'
+    # Tre build ogni mattina, in UTC: le 5:37, le 7:23 e le 8:41 italiane in inverno.
+    # GitHub può ritardare o scartare le esecuzioni pianificate (il 12 dicembre 2026 quella
+    # delle 4:15 UTC non è partita), ma i build sono idempotenti: ne basta uno prima del post
+    # LinkedIn delle 9:00. Con l'ora legale gli orari italiani slittano di un'ora avanti;
+    # la serie finisce il 25 febbraio 2027, in inverno.
+    - cron: '37 4 * * *'
+    - cron: '23 6 * * *'
+    - cron: '41 7 * * *'
   workflow_dispatch:
 
 permissions:
