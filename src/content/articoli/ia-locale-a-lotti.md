@@ -137,7 +137,7 @@ La seconda: i confronti sono appaiati. Gli stessi modelli rispondono alle stesse
 
 La terza: i conti si rifanno due volte, con strumenti diversi. Le domande a scelta multipla e FaithEval le abbiamo ricontate con un secondo programma scritto da capo, IFBench con lo script ufficiale dei suoi autori: numeri identici.
 
-La quarta: i no restano. Qwen4, più recente, perde 3 punti sul sentiment finanziario; il 125B non guadagna nulla sul banco dei sondaggi e non inventa meno; Gemma 4 è uscito alla prova di carico, con 9 risposte nel formato chiesto su 12; Mistral Small 4 a 3 bit sta circa 20 punti sotto. Senza questi no, i sì non avrebbero significato.
+La quarta: i no restano. Qwen4, più recente, perde 3 punti sul sentiment finanziario; il 125B non guadagna nulla sul banco dei sondaggi e non inventa meno; Gemma 4 è stato escluso già alla prova di carico, con 9 risposte su 12 nel formato chiesto; Mistral Small 4 a 3 bit sta circa 20 punti sotto. Senza questi no, i sì non avrebbero significato.
 
 Infine i limiti, detti per primi: temperatura 0, ragionamento spento, risposte dirette di 32 token per le domande a scelta, file a 3 bit per i modelli grandi (a 4 bit solo il Qwen3.8), test in inglese. Il verdetto vale per questi file e questo motore, non per i modelli in sé. L’ambiente è conservato: versione e impronta di llama.cpp, driver, kernel, seme casuale, impronte delle domande, dei modelli e dei risultati. Gli script sono pubblicati su [GitHub](https://github.com/Zaky63/ia-locale-a-lotti), così chiunque può rifare le prove sulla propria macchina.
 
@@ -151,7 +151,7 @@ La terza: il locale non si sceglie per risparmiare. Le API costano pochi centesi
 
 La quarta: qualunque modello si usi, dopo la sua risposta serve un controllo scritto in codice. Anche il migliore dei nostri, quando la risposta non è nel testo, ne dà una lo stesso quattro volte su dieci.
 
-Resta aperta la domanda più interessante: se un modello piccolo, addestrato su un solo compito, possa fare meglio di tutti e due. È quella che proveremo a chiudere con FRT3 e con MinervaE (coming soon).
+Resta aperta la domanda più interessante: se un modello piccolo, addestrato su un solo compito, possa fare meglio di tutti e due. È quella che proveremo a chiudere con FRT3 e, a breve, con MinervaE.
 
 ## Una domanda a chi legge
 
