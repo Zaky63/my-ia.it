@@ -205,6 +205,7 @@ h1 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: break-
 .prosa th, .prosa td { padding: 8px 12px; border: 1px solid var(--bordo-forte); text-align: left; vertical-align: top; }
 .prosa th { background: var(--scheda); }
 .prosa hr { width: 100%; border: 0; border-top: 1px solid var(--bordo); }
+.prosa img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
 .ricordare { margin-top: 8px; padding: 24px 28px; border-radius: 12px; background: var(--scheda); border: 1px solid var(--bordo-forte); display: flex; flex-direction: column; gap: 8px; }
 .ricordare .occhiello { font-size: 14px; }
 .ricordare-testo { font-size: 20px; line-height: 1.5; font-weight: 600; }
