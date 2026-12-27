@@ -5,13 +5,16 @@ on:
   push:
     branches: [main]
   schedule:
-    # Tre build ogni mattina, in UTC: le 5:37, le 7:23 e le 8:41 italiane in inverno.
-    # GitHub può ritardare o scartare le esecuzioni pianificate (il 12 dicembre 2026 quella
-    # delle 4:15 UTC non è partita), ma i build sono idempotenti: ne basta uno prima del post
-    # LinkedIn delle 9:00. Con l'ora legale gli orari italiani slittano di un'ora avanti;
+    # Tre build al giorno, in UTC. Il primo è alle 23:37 UTC, cioè le 00:37 italiane in inverno
+    # (01:37 d'estate): dal 24 al 27 dicembre 2026 GitHub ha avviato i build pianificati con circa
+    # 7 ore di ritardo, quindi si parte a mezzanotte e mezza perché il contenuto del giorno sia
+    # online entro il mattino. Gli altri due (le 5:37 e le 8:41 italiane in inverno) sono di riserva.
+    # Il sito usa la data di Europe/Rome. GitHub può anche scartare le esecuzioni pianificate
+    # (il 12 dicembre 2026 quella delle 4:15 UTC non è partita), ma i build sono idempotenti.
+    # Con l'ora legale gli orari italiani slittano di un'ora avanti;
     # la serie finisce il 25 febbraio 2027, in inverno.
+    - cron: '37 23 * * *'
     - cron: '37 4 * * *'
-    - cron: '23 6 * * *'
     - cron: '41 7 * * *'
   workflow_dispatch:
 
