@@ -29,6 +29,29 @@ export async function tutteLeLezioni(): Promise<Lezione[]> {
   return ordinate.map((l) => ({ ...l, uscita: uscita(l.data.data) }));
 }
 
+export const urlCanzone = (c: { id: string }) => `/musicia/${c.id}/`;
+
+/** Canzoni già uscite, dalla più recente. */
+export async function canzoniUscite() {
+  const voci = await getCollection('canzoni');
+  voci.forEach(controllaData);
+  return voci.filter((c) => uscita(c.data.data)).sort((a, b) => b.data.ordine - a.data.ordine);
+}
+
+const NUMERI = ['zero', 'una', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'];
+/** "Cinque canzoni", "Una canzone", "12 canzoni". */
+export const quanteCanzoni = (n: number): string => {
+  const parola = NUMERI[n] ?? String(n);
+  return `${parola[0].toUpperCase()}${parola.slice(1)} ${n === 1 ? 'canzone' : 'canzoni'}`;
+};
+
+/** Articoli già usciti: prima quello in evidenza, poi gli altri dal più recente. */
+export async function articoliConEvidenza() {
+  const articoli = await articoliUsciti();
+  const scelto = articoli.find((a) => a.data.inEvidenza) ?? articoli[0];
+  return scelto ? [scelto, ...articoli.filter((a) => a !== scelto)] : [];
+}
+
 /** Articoli già usciti, dal più recente. */
 export async function articoliUsciti() {
   // Con la cartella vuota getCollection stamperebbe un avviso: si chiede la raccolta solo se c'è qualcosa.

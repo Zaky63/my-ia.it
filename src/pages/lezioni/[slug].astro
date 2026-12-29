@@ -22,11 +22,13 @@ const succ = lezioni[numero];
 const inArrivo = (d: Date) => `in arrivo · ${dataGiornoMese(d)}`;
 const minuti = minutiDiLettura(`${gancio} ${lezione.body}`);
 ---
-<Lettura titolo={`${titolo} · Ma cos'è un'IA? · my-ia.it`} descrizione={gancio}>
-  <div class="briciole"><a href="/">my-ia.it</a> / <a href="/lezioni/">Ma cos'è un'IA?</a> / Lezione {numero}</div>
-  <div class="occhiello">Lezione {numero} di {lezioni.length} · {nomeBlocco}</div>
-  <h1>{titolo}</h1>
-  <div class="meta"><time datetime={iso(data)}>{dataEstesa(data)}</time> · lettura di {minuti} {minuti === 1 ? 'minuto' : 'minuti'}</div>
+<Lettura titolo={`${titolo} · Ma cos'è un'IA? · my-ia.it`} descrizione={gancio} tinta="ambra">
+  <Fragment slot="testata">
+    <div class="briciole"><a href="/">my-ia.it</a> / <a href="/lezioni/">Ma cos'è un'IA?</a> / Lezione {numero}</div>
+    <div class="occhiello">Lezione {numero} di {lezioni.length} · {nomeBlocco}</div>
+    <h1>{titolo}</h1>
+    <div class="meta"><time datetime={iso(data)}>{dataEstesa(data)}</time> · lettura di {minuti} {minuti === 1 ? 'minuto' : 'minuti'}</div>
+  </Fragment>
 
   <p class="gancio">{gancio}</p>
   <div class="prosa" data-testo><Content /></div>

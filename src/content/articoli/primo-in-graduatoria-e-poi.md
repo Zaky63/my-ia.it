@@ -1,6 +1,7 @@
 ---
 titolo: "Primo in graduatoria. E poi?"
 data: 2026-12-27
+argomento: Opinioni
 sommario: "Quando i candidati a un concorso sono migliaia, si comincia spesso da un quiz."
 ---
 

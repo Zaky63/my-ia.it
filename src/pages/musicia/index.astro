@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Copertina from '../../components/Copertina.astro';
+import TesseraVideo from '../../components/TesseraVideo.astro';
+import { canzoniUscite, urlCanzone } from '../../lib/contenuti';
+
+const canzoni = await canzoniUscite();
+const conTesti = canzoni.some((c) => c.data.testo);
+---
+<Base titolo="MusicIA · le canzoni di Gone Away · my-ia.it" descrizione="Le canzoni di Gone Away, fatte da Maurizio Acampora con l'aiuto dell'intelligenza artificiale: i link per ascoltarle e il video." fondo="#5a2a72">
+  <section class="musicia-testata">
+    <h1>MusicIA</h1>
+    <p>Le canzoni di Gone Away. Le storie, le scelte e l'orecchio sono miei. Per testi, musica e voci mi sono fatto aiutare dall'intelligenza artificiale.</p>
+  </section>
+  <div class="canzoni">
+    {canzoni.map((c) => (
+      <a data-canzone href={urlCanzone(c)} class="tessera canzone" style={`--pagina: ${c.data.colore}`}>
+        <Copertina id={c.id} titolo={c.data.titolo} grande alt="" />
+        <h2>{c.data.titolo}</h2>
+        <span>{c.data.durata}{conTesti && c.data.testo && ', con il testo'}</span>
+      </a>
+    ))}
+  </div>
+  {canzoni.filter((c) => c.data.video).map((c) => <TesseraVideo canzone={c} />)}
+</Base>

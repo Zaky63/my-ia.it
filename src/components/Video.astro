@@ -1,0 +1,9 @@
+---
+// Solo un'immagine del sito con il link: finché non si clicca, il browser non contatta YouTube.
+interface Props { url: string; immagine: string; descrizioneImmagine: string; titolo: string }
+const { url, immagine, descrizioneImmagine, titolo } = Astro.props;
+---
+<a class="video" href={url} aria-label={`Guarda su YouTube il video di ${titolo}`}>
+  <img src={immagine} width="1280" height="720" alt={descrizioneImmagine}>
+  <svg aria-hidden="true" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#fff" /><path d="M32 24 58 40 32 56Z" fill="#1f2b27" /></svg>
+</a>

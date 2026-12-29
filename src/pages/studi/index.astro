@@ -1,17 +1,23 @@
 ---
 import Base from '../../layouts/Base.astro';
-import SchedaStudio from '../../components/SchedaStudio.astro';
+import { STUDIO, capitoli } from '../../lib/studio';
 
 const descrizione = "Gli studi di my-ia.it: analisi lunghe, a capitoli, per chi sviluppa software con l'intelligenza artificiale.";
+const quanti = (await capitoli()).length;
 ---
 <Base titolo="Studi · my-ia.it" descrizione={descrizione}>
-  <section class="intestazione">
+  <section class="tessera corallo testata-pagina">
     <div class="briciole"><a href="/">my-ia.it</a> / Studi</div>
     <h1>Studi</h1>
+    <p class="sommario">Analisi lunghe, a capitoli, per chi sviluppa software con l'intelligenza artificiale.</p>
   </section>
-  <section class="raccolte">
-    <div class="schede">
-      <SchedaStudio livello="h2" />
-    </div>
-  </section>
+  <div class="mosaico">
+    <section class="tessera scura intera tessera-studio">
+      <h2>{STUDIO.titolo}</h2>
+      <div>
+        <p>{STUDIO.sommario} {quanti} capitoli, testo con licenza CC BY 4.0 e strumenti su GitHub.</p>
+        <a class="pulsante" href={STUDIO.url}>Leggi lo studio</a>
+      </div>
+    </section>
+  </div>
 </Base>

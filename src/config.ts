@@ -9,6 +9,10 @@ export const CC_BY_4: Licenza = {
   url: 'https://creativecommons.org/licenses/by/4.0/deed.it',
 };
 
+/** Gli argomenti degli articoli, nell'ordine in cui compaiono i filtri. */
+export const ARGOMENTI = ['Opinioni', 'Laboratorio', 'MusicIA'] as const;
+export type Argomento = (typeof ARGOMENTI)[number];
+
 export const SITO = {
   /** Codice del sito su goatcounter.com (la parte prima di ".goatcounter.com"). Vuoto: nessuno script di conteggio e nessuna riga nel piè di pagina. */
   goatcounterCode: 'my-ia',
@@ -20,6 +24,8 @@ export const SITO = {
   nome: 'my-ia.it',
   autore: 'Maurizio Acampora',
   email: 'm.acampora@my-ia.it',
+  /** Canale YouTube di Gone Away, nella pagina "Chi sono". */
+  youtubeUrl: 'https://www.youtube.com/@GoneAwayMusic',
   githubUrl: 'https://github.com/Zaky63',
   descrizione:
     "Appunti di un laboratorio: quello che Maurizio Acampora ha capito dell'intelligenza artificiale, costruendoci sopra.",

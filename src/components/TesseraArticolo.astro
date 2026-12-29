@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Argomento } from '../config';
+import { minutiDiLettura, urlArticolo } from '../lib/contenuti';
+import { dataEstesa, iso } from '../lib/date';
+import { TINTE } from '../lib/tinte';
+
+interface Props {
+  articolo: CollectionEntry<'articoli'>;
+  /** grande: apre l'elenco. breve: senza sommario, per la home. */
+  formato?: 'grande' | 'breve';
+  /** Sostituisce il colore dell'argomento. */
+  tinta?: string;
+  livello?: 'h2' | 'h3';
+}
+const { articolo, formato, livello: Titolo = 'h2', tinta } = Astro.props;
+const { titolo, data, sommario, argomento } = articolo.data;
+const minuti = minutiDiLettura(articolo.body ?? '');
+const colore = tinta ?? (argomento ? TINTE[argomento as Argomento] : 'cielo');
+---
+<a data-articolo href={urlArticolo(articolo)} class:list={['tessera', 'tessera-articolo', colore, formato]} data-argomento={argomento}>
+  {argomento && <span class="tessera-nome">{argomento}</span>}
+  <Titolo set:text={titolo} />
+  {formato !== 'breve' && <span class="tessera-sommario">{sommario}</span>}
+  <span class="tessera-dati"><time datetime={iso(data)}>{dataEstesa(data)}</time>, {minuti} {minuti === 1 ? 'minuto' : 'minuti'}</span>
+</a>

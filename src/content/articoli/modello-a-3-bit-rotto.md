@@ -1,6 +1,7 @@
 ---
 titolo: "Perché lo stesso modello a 3 bit a volte esce rotto"
 data: 2026-12-30
+argomento: Laboratorio
 sommario: "Un file Qwen2.5-3B compresso a 3 bit può uscire sano o rotto secondo l’ordine in cui sono scritti i suoi numeri, un ordine che per il modello non conta nulla."
 ---
 

@@ -1,14 +1,19 @@
 ---
-// Pagina di lettura: testo a sinistra, indice a lato (slot "indice").
+// Pagina di lettura: tessera colorata con il titolo (slot "testata"), poi il testo e, a lato, l'indice (slot "indice").
 import Base from './Base.astro';
 import { SITO } from '../config';
 
-interface Props { titolo: string; descrizione: string; piede?: string }
-const { titolo, descrizione, piede = `${SITO.nome} · ${SITO.autore}` } = Astro.props;
+interface Props { titolo: string; descrizione: string; tinta: string; piede?: string }
+const { titolo, descrizione, tinta, piede = `${SITO.nome} · ${SITO.autore}` } = Astro.props;
 ---
-<Base titolo={titolo} descrizione={descrizione} classe="lettura" piede={piede}>
-  <article class="testo">
-    <slot />
-  </article>
-  <slot name="indice" />
+<Base titolo={titolo} descrizione={descrizione} piede={piede}>
+  <header class:list={['tessera', 'testata-pagina', tinta]}>
+    <slot name="testata" />
+  </header>
+  <div class="lettura">
+    <article class="testo">
+      <slot />
+    </article>
+    <slot name="indice" />
+  </div>
 </Base>

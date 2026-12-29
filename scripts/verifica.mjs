@@ -62,13 +62,22 @@ const lezioni = readdirSync('src/content/lezioni')
     };
   });
 
-// Gli articoli, per la home: data e indirizzo.
-const articoli = readdirSync('src/content/articoli')
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => ({
-    data: /^data: (\S+)/m.exec(readFileSync(join('src/content/articoli', f), 'utf8'))?.[1],
-    url: `/articoli/${f.slice(0, -3)}/`,
-  }));
+// Gli articoli e le canzoni: data e indirizzo, più quello che serve per l'ordine.
+const intestazioni = (cartella) =>
+  readdirSync(cartella)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => ({ slug: f.slice(0, -3), testa: /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(cartella, f), 'utf8'))[1] }))
+    .map(({ slug, testa }) => ({ slug, testa, data: /^data: (\S+)/m.exec(testa)?.[1] }));
+const articoli = intestazioni('src/content/articoli').map((a) => ({
+  ...a,
+  url: `/articoli/${a.slug}/`,
+  inEvidenza: /^inEvidenza: true$/m.test(a.testa),
+}));
+const canzoni = intestazioni('src/content/canzoni').map((c) => ({
+  ...c,
+  url: `/musicia/${c.slug}/`,
+  ordine: Number(/^ordine: (\d+)$/m.exec(c.testa)?.[1]),
+}));
 
 // I capitoli di oggi non hanno link fra loro: la riscrittura si prova su casi scritti qui.
 console.log('== link dello studio');
@@ -161,12 +170,33 @@ for (const { data, uscite } of SCENARI) {
   ]);
 
   const home = leggi('index.html');
-  const ultimi = [...home.matchAll(/<a class="riga" href="([^"]+)"/g)].map((m) => m[1]);
-  const ultimiAttesi = [...attese.map((l) => ({ data: l.data, url: `/lezioni/${l.slug}/` })), ...articoli.filter((a) => a.data <= data)]
-    .sort((a, b) => b.data.localeCompare(a.data))
-    .slice(0, 5)
-    .map((c) => c.url);
-  controlla('home: i cinque contenuti più recenti', JSON.stringify(ultimi) !== JSON.stringify(ultimiAttesi) && `trovati: ${ultimi.join(', ')}`);
+  const collegati = (html, segno) => [...html.matchAll(new RegExp(`<a ${segno}(?:="[^"]*")? href="([^"]+)"`, 'g'))].map((m) => m[1]);
+  const usciti = articoli.filter((x) => x.data <= data).sort((x, y) => y.data.localeCompare(x.data));
+  const scelto = usciti.find((x) => x.inEvidenza) ?? usciti[0];
+  const ordineArticoli = scelto ? [scelto, ...usciti.filter((x) => x !== scelto)].map((x) => x.url) : [];
+  const uguali = (avuti, attesi) => JSON.stringify(avuti) !== JSON.stringify(attesi) && `trovati: ${avuti.join(', ')}`;
+  controlla('home: articolo in evidenza e altri tre, lezioni uscite', [
+    uguali(collegati(home, 'data-articolo'), ordineArticoli.slice(0, 4)),
+    uguali(collegati(home, 'data-lezione'), attese.map((l) => `/lezioni/${l.slug}/`)),
+  ]);
+  const elencoArticoli = leggi('articoli/index.html');
+  controlla(`articoli: ${ordineArticoli.length} usciti, tutti in elenco e con la loro pagina`, [
+    uguali(collegati(elencoArticoli, 'data-articolo'), ordineArticoli),
+    ...articoli.map((x) => existsSync(join(dist, x.url)) !== ordineArticoli.includes(x.url) && `pagina non coerente con la data: ${x.url}`),
+  ]);
+
+  const canzoniUscite = canzoni.filter((c) => c.data <= data).sort((x, y) => y.ordine - x.ordine);
+  controlla(`MusicIA: ${canzoniUscite.length} canzoni in elenco, ognuna con pagina e copertine`, [
+    uguali(collegati(leggi('musicia/index.html'), 'data-canzone'), canzoniUscite.map((c) => c.url)),
+    new Set(canzoni.map((c) => c.ordine)).size !== canzoni.length && 'due canzoni hanno lo stesso ordine',
+    ...canzoni.map((c) => existsSync(join(dist, c.url)) !== canzoniUscite.includes(c) && `pagina non coerente con la data: ${c.url}`),
+    ...canzoni.flatMap((c) => ['', '-320'].map((l) => !existsSync(join(dist, `immagini/musicia/${c.slug}${l}.webp`)) && `manca la copertina ${c.slug}${l}.webp`)),
+    // Inglese e italiano sono affiancati: ogni strofa deve avere lo stesso numero di versi.
+    ...canzoniUscite.flatMap((c) => [...leggi(`${c.url}index.html`).matchAll(/<div class="en"[^>]*>([\s\S]*?)<\/div>\s*<div class="it">([\s\S]*?)<\/div>/g)].map(([, en, it], i) => {
+      const versi = (t) => t.match(/<p>/g)?.length ?? 0;
+      return versi(en) !== versi(it) && `${c.slug}, strofa ${i + 1}: ${versi(en)} versi in inglese e ${versi(it)} in italiano`;
+    })),
+  ]);
 
   const numeri = [...leggi('studi/ippocrate/index.html').matchAll(/<a class="voce" href="\/studi\/ippocrate\/(\d+)-/g)].map((m) => Number(m[1]));
   const capitoli = pagine.filter((p) => /^studi\/ippocrate\/\d+-[^/]+\/index\.html$/.test(p.f));
@@ -178,7 +208,7 @@ for (const { data, uscite } of SCENARI) {
 
   const rotti = [];
   const esterni = [];
-  const intestazioni = [];
+  const testate = [];
   const esiste = (percorso) => {
     const p = join(dist, decodeURIComponent(percorso));
     return existsSync(p) && (statSync(p).isFile() || existsSync(join(p, 'index.html')));
@@ -215,7 +245,7 @@ for (const { data, uscite } of SCENARI) {
       ['immagine di anteprima', /<meta property="og:image" content="https:\/\/my-ia\.it\/anteprima\.png"/g],
       ['lang="it"', /<html lang="it">/g],
     ]) {
-      if (conta(re) !== 1) intestazioni.push(`${f}: ${cosa} (${conta(re)})`);
+      if (conta(re) !== 1) testate.push(`${f}: ${cosa} (${conta(re)})`);
     }
   }
   for (const f of tutti.filter((f) => /\.(css|html)$/.test(f))) {
@@ -251,7 +281,7 @@ for (const { data, uscite } of SCENARI) {
 
   controlla('nessun link interno rotto', rotti);
   controlla('nessuna risorsa da domini esterni, a parte lo script di GoatCounter', esterni);
-  controlla('ogni pagina: un h1, title, descrizione, canonico, anteprima, lang', intestazioni);
+  controlla('ogni pagina: un h1, title, descrizione, canonico, anteprima, lang', testate);
   controlla('servizio: 404, robots.txt, CNAME', ['404.html', 'robots.txt', 'CNAME', 'sitemap-index.xml'].filter((f) => !existsSync(join(dist, f))));
 }
 

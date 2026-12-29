@@ -1,6 +1,7 @@
 ---
 titolo: "VERGOGNATI, l’hai fatto con l’IA!!"
 data: 2026-12-26
+argomento: Opinioni
 sommario: "Negli anni ’80 i computer cominciavano a entrare nel lavoro di tutti."
 ---
 

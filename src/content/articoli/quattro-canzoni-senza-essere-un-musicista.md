@@ -1,6 +1,7 @@
 ---
 titolo: "Quattro canzoni senza essere un musicista"
 data: 2026-12-24
+argomento: MusicIA
 sommario: "Non sono un musicista. Eppure in meno di due settimane, per gioco, ho pubblicato quattro canzoni."
 ---
 

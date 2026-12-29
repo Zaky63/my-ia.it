@@ -11,12 +11,8 @@ const blocchi = [...Map.groupBy(lezioni, (l) => l.data.blocco)];
 const descrizione = "Trenta lezioni brevi per capire come funziona l'intelligenza artificiale, senza prerequisiti e senza gergo.";
 ---
 <Base titolo="Ma cos'è un'IA? · la serie · my-ia.it" descrizione={descrizione}>
-  <section class="intestazione">
-    <div class="briciole"><a href="/">my-ia.it</a> / Serie</div>
-    <div class="pillole">
-      <span class="piena">Serie</span>
-      <span class="vuota">Per tutti</span>
-    </div>
+  <section class="tessera ambra testata-pagina">
+    <div class="briciole"><a href="/">my-ia.it</a> / Lezioni</div>
     <h1>Ma cos'è un'IA?</h1>
     <p class="sommario">{descrizione} Vanno lette in ordine: ogni lezione usa solo concetti già spiegati.</p>
     <div class="avvio">
@@ -35,7 +31,7 @@ const descrizione = "Trenta lezioni brevi per capire come funziona l'intelligenz
 
   <section class="blocchi">
     {blocchi.map(([numero, voci]) => (
-      <div class="blocco">
+      <div class="tessera ambra-chiara blocco">
         <h2>{numero} · {voci[0].data.nomeBlocco}</h2>
         {voci.map((l) => l.uscita ? (
           <a class="voce" href={urlLezione(l)}>

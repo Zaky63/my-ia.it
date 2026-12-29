@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Copertina from '../../components/Copertina.astro';
+import TesseraVideo from '../../components/TesseraVideo.astro';
+import { canzoniUscite, urlCanzone } from '../../lib/contenuti';
+
+export async function getStaticPaths() {
+  const canzoni = await canzoniUscite();
+  return canzoni.map((canzone) => ({ params: { slug: canzone.id }, props: { canzone, canzoni } }));
+}
+
+const { canzone, canzoni } = Astro.props;
+const { titolo, colore, coloreTenue, spotify, appleMusic, amazonMusic, testo } = canzone.data;
+---
+<Base titolo={`${titolo} · Gone Away · my-ia.it`} descrizione={`«${titolo}» di Gone Away, una canzone di Maurizio Acampora fatta con l'aiuto dell'intelligenza artificiale: dove ascoltarla${testo ? ' e il testo in inglese e in italiano' : ''}.`} fondo={colore}>
+  <section class="ascolto">
+    <Copertina id={canzone.id} titolo={titolo} grande />
+    <div>
+      <p class="ascolto-nome"><a href="/musicia/">MusicIA</a>, le canzoni di Gone Away</p>
+      <h1>{titolo}</h1>
+      <div class="ascolta">
+        <a class="pulsante chiaro" href={spotify}>Spotify</a>
+        <a class="pulsante chiaro" href={appleMusic}>Apple Music</a>
+        <a class="pulsante chiaro" href={amazonMusic}>Amazon Music</a>
+      </div>
+      <p>Le storie, le scelte e l'orecchio sono miei. Per testi, musica e voci mi sono fatto aiutare dall'intelligenza artificiale.</p>
+      <nav class="scelta" aria-label="Le altre canzoni">
+        {canzoni.map((c) => (
+          <a href={urlCanzone(c)} aria-label={c.data.titolo} aria-current={c.id === canzone.id ? 'page' : undefined}>
+            <Copertina id={c.id} titolo={c.data.titolo} alt="" />
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  {testo && (
+    <section class="tessera bianca testo-canzone" data-lingua="affiancati" style={`--tenue: ${coloreTenue}`}>
+      <div class="testo-canzone-testata">
+        <h2>Il testo</h2>
+        <div class="lingue" role="group" aria-label="Lingua del testo" hidden>
+          <button type="button" value="affiancati" aria-pressed="true">Affiancati</button>
+          <button type="button" value="en" aria-pressed="false">English</button>
+          <button type="button" value="it" aria-pressed="false">Italiano</button>
+        </div>
+      </div>
+      {testo.map((s) => (
+        <div class:list={['strofa', { ritornello: s.ritornello }]}>
+          <div class="en" lang="en"><h3>{s.nomeEn}</h3>{s.en.map((v) => <p>{v}</p>)}</div>
+          <div class="it"><h3>{s.nomeIt}</h3>{s.it.map((v) => <p>{v}</p>)}</div>
+        </div>
+      ))}
+    </section>
+  )}
+
+  <TesseraVideo canzone={canzone} />
+</Base>
+
+<script>
+  const riquadro = document.querySelector<HTMLElement>('.testo-canzone');
+  const gruppo = riquadro?.querySelector<HTMLElement>('.lingue');
+  if (riquadro && gruppo) {
+    const pulsanti = [...gruppo.querySelectorAll('button')];
+    gruppo.hidden = false;
+    for (const p of pulsanti) {
+      p.addEventListener('click', () => {
+        riquadro.dataset.lingua = p.value;
+        pulsanti.forEach((x) => x.setAttribute('aria-pressed', String(x === p)));
+      });
+    }
+  }
+</script>

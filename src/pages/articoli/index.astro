@@ -1,21 +1,70 @@
 ---
 import Base from '../../layouts/Base.astro';
-import RigaElenco from '../../components/RigaElenco.astro';
-import { articoliUsciti, urlArticolo } from '../../lib/contenuti';
+import TesseraArticolo from '../../components/TesseraArticolo.astro';
+import { ARGOMENTI } from '../../config';
+import { articoliConEvidenza } from '../../lib/contenuti';
+import { TINTE } from '../../lib/tinte';
 
-const articoli = await articoliUsciti();
+const articoli = await articoliConEvidenza();
+// Un argomento compare fra i filtri solo quando ha almeno un articolo.
+const filtri = ARGOMENTI
+  .map((nome) => ({ nome, quanti: articoli.filter((a) => a.data.argomento === nome).length }))
+  .filter((f) => f.quanti > 0);
 ---
-<Base titolo="Articoli · my-ia.it" descrizione="Gli articoli di Maurizio Acampora che non fanno parte di una raccolta, dal più recente.">
-  <section class="intestazione">
-    <div class="briciole"><a href="/">my-ia.it</a> / Articoli</div>
+<Base titolo="Articoli · my-ia.it" descrizione="Gli articoli di Maurizio Acampora che non fanno parte di una raccolta: opinioni, prove di laboratorio e musica fatta con l'IA.">
+  <section class="tessera cielo testata-elenco">
     <h1>Articoli</h1>
-  </section>
-  <section class="ultimi">
-    <div class="righe">
-      {articoli.map((a) => (
-        <RigaElenco data={a.data.data} titolo={a.data.titolo} raccolta="Articolo" url={urlArticolo(a)} />
-      ))}
+    <div class="cerca" data-comandi hidden>
+      <label for="cerca">Che cosa cerchi?</label>
+      <input id="cerca" type="search" autocomplete="off">
     </div>
-    {articoli.length === 0 && <p class="nota">Gli articoli che non fanno parte di una raccolta compariranno qui, dal più recente.</p>}
   </section>
+
+  {filtri.length > 0 && (
+    <div class="filtri" role="group" aria-label="Argomenti" data-comandi hidden>
+      <button type="button" class="cielo" data-filtro="" aria-pressed="true">Tutti {articoli.length}</button>
+      {filtri.map((f) => <button type="button" class={TINTE[f.nome]} data-filtro={f.nome} aria-pressed="false">{f.nome} {f.quanti}</button>)}
+    </div>
+  )}
+
+  <div class="mosaico elenco-articoli">
+    {articoli.map((a, i) => <TesseraArticolo articolo={a} formato={i === 0 ? 'grande' : undefined} />)}
+  </div>
+  <p class="nota" role="status" data-esito hidden>Nessun articolo con queste parole. Prova con un altro argomento.</p>
+  {articoli.length === 0 && <p class="nota">Gli articoli compariranno qui, dal più recente.</p>}
 </Base>
+
+<script>
+  // Senza JavaScript l'elenco resta completo e i comandi non si vedono.
+  const pulisci = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'");
+  const tessere = [...document.querySelectorAll<HTMLElement>('[data-articolo]')].map((el) => ({ el, testo: pulisci(el.textContent ?? '') }));
+  const filtri = [...document.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+  const campo = document.querySelector<HTMLInputElement>('#cerca')!;
+  const esito = document.querySelector<HTMLElement>('[data-esito]')!;
+  let argomento = '';
+
+  function aggiorna() {
+    const parole = pulisci(campo.value).split(/\s+/).filter(Boolean);
+    let visibili = 0;
+    for (const { el, testo } of tessere) {
+      const si = (!argomento || el.dataset.argomento === argomento) && parole.every((p) => testo.includes(p));
+      el.hidden = !si;
+      if (si) visibili++;
+    }
+    esito.hidden = visibili > 0;
+  }
+
+  if (tessere.length > 0) {
+    document.querySelectorAll<HTMLElement>('[data-comandi]').forEach((el) => { el.hidden = false; });
+    campo.addEventListener('input', aggiorna);
+    for (const f of filtri) {
+      f.addEventListener('click', () => {
+        argomento = f.dataset.filtro ?? '';
+        filtri.forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
+        aggiorna();
+      });
+    }
+    // Tornando indietro il browser può ripristinare il testo cercato.
+    addEventListener('pageshow', aggiorna);
+  }
+</script>

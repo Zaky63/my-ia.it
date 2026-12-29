@@ -1,13 +1,13 @@
 ---
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-500.css';
-import '@fontsource/inter/latin-600.css';
-import '@fontsource/inter/latin-700.css';
-import '@fontsource/inter/latin-ext-400.css';
-import '@fontsource/space-grotesk/latin-500.css';
-import '@fontsource/space-grotesk/latin-600.css';
-import '@fontsource/space-grotesk/latin-700.css';
-import '@fontsource/space-grotesk/latin-ext-700.css';
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-500.css';
+import '@fontsource/figtree/latin-600.css';
+import '@fontsource/figtree/latin-700.css';
+import '@fontsource/figtree/latin-ext-400.css';
+import '@fontsource/gabarito/latin-600.css';
+import '@fontsource/gabarito/latin-700.css';
+import '@fontsource/gabarito/latin-800.css';
+import '@fontsource/gabarito/latin-ext-700.css';
 import '../styles/globale.css';
 import Testata from '../components/Testata.astro';
 import PiePagina from '../components/PiePagina.astro';
@@ -21,9 +21,13 @@ interface Props {
   /** Testo a sinistra nel piè di pagina; di norma la firma. */
   piede?: string;
   percorso?: string;
+  /** Colore di fondo di tutta la pagina: il testo fuori dalle tessere diventa bianco. */
+  fondo?: string;
+  /** Piè di pagina con la sola nota sulle visite. */
+  piedeBreve?: boolean;
 }
 
-const { titolo, descrizione, classe, piede, percorso = Astro.url.pathname } = Astro.props;
+const { titolo, descrizione, classe, piede, percorso = Astro.url.pathname, fondo, piedeBreve } = Astro.props;
 const canonico = new URL(percorso, Astro.site);
 const anteprima = new URL('/anteprima.png', Astro.site);
 ---
@@ -33,6 +37,7 @@ const anteprima = new URL('/anteprima.png', Astro.site);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{titolo}</title>
+  <meta name="theme-color" content={fondo ?? '#ffffff'}>
   <meta name="description" content={descrizione}>
   <link rel="canonical" href={canonico}>
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
@@ -51,11 +56,11 @@ const anteprima = new URL('/anteprima.png', Astro.site);
   <meta property="og:image:alt" content="La lampada di my-ia.it">
   <meta name="twitter:card" content="summary_large_image">
 </head>
-<body>
+<body class:list={[{ colorata: fondo }]} style={fondo && `--pagina: ${fondo}`}>
   <Testata />
   <main class:list={['pagina', classe]}>
     <slot />
   </main>
-  <PiePagina testo={piede} />
+  <PiePagina testo={piede} breve={piedeBreve} />
 </body>
 </html>

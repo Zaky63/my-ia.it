@@ -1,6 +1,7 @@
 ---
 titolo: "IA locale a lotti su una workstation usata: che cosa abbiamo misurato"
 data: 2026-12-20
+argomento: Laboratorio
 sommario: "Si può far lavorare un modello linguistico in locale, su una workstation del 2014 e una scheda video da 16 GB, senza mandare i propri documenti a un servizio esterno?"
 ---
 

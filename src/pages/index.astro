@@ -1,43 +1,76 @@
 ---
 import Base from '../layouts/Base.astro';
-import SchedaSerie from '../components/SchedaSerie.astro';
-import SchedaStudio from '../components/SchedaStudio.astro';
-import RigaElenco from '../components/RigaElenco.astro';
+import Copertina from '../components/Copertina.astro';
+import Lampada from '../components/Lampada.astro';
+import TesseraArticolo from '../components/TesseraArticolo.astro';
+import Video from '../components/Video.astro';
 import { SITO } from '../config';
-import { articoliUsciti, tutteLeLezioni, ultimiContenuti } from '../lib/contenuti';
+import { articoliConEvidenza, canzoniUscite, conteggioLezioni, quanteCanzoni, tutteLeLezioni, urlLezione } from '../lib/contenuti';
 import { dataEstesa } from '../lib/date';
+import { STUDIO, capitoli } from '../lib/studio';
 
-const ultimi = (await ultimiContenuti()).slice(0, 5);
-const prima = (await tutteLeLezioni())[0];
-const senzaArticoli = (await articoliUsciti()).length === 0;
+const lezioni = await tutteLeLezioni();
+const uscite = lezioni.filter((l) => l.uscita);
+const ultima = uscite.at(-1);
+const [evidenza, ...altri] = await articoliConEvidenza();
+const canzoni = await canzoniUscite();
+const conVideo = canzoni.find((c) => c.data.video);
+const conTesti = canzoni.some((c) => c.data.testo);
+const quantiCapitoli = (await capitoli()).length;
 ---
 <Base titolo="my-ia.it · Appunti di un laboratorio sull'intelligenza artificiale" descrizione={SITO.descrizione}>
-  <section class="apertura">
-    <div class="apertura-testo">
-      <div class="occhiello">Appunti di un laboratorio</div>
+  <div class="mosaico">
+    <section class="tessera scura larga apertura">
       <h1>Quello che ho capito dell'intelligenza artificiale, costruendoci sopra.</h1>
-      <p class="sommario">Ho usato un progetto mai nato, Ippocrate.ai, come laboratorio per capire cosa si può realizzare con l'intelligenza artificiale. Qui raccolgo quello che ho imparato, per chi vuole capire e per chi vuole costruire.</p>
-      <div class="apertura-firma">{SITO.autore}</div>
-    </div>
-    <div class="apertura-logo">
-      <img src="/lampada.png" width="600" height="600" alt="Lampada da scrivania disegnata a tratto chiaro su fondo verde scuro">
-    </div>
-  </section>
+      <div class="apertura-sotto">
+        <p>Un progetto mai nato, Ippocrate.ai, è diventato il mio laboratorio. Qui c'è quello che ho imparato.<br><strong>{SITO.autore}</strong></p>
+        <Lampada class="lampada" />
+      </div>
+    </section>
 
-  <section class="raccolte">
-    <h2 class="titolo-sezione">Raccolte</h2>
-    <div class="schede">
-      <SchedaSerie />
-      <SchedaStudio />
-    </div>
-  </section>
+    <section class="tessera ambra stretta tessera-lezione">
+      <p class="tessera-nome"><a href="/lezioni/">Ma cos'è un'IA?</a>{ultima && ` Lezione ${ultima.data.numero}, ${dataEstesa(ultima.data.data)}`}</p>
+      {ultima ? (
+        <h2><a href={urlLezione(ultima)}>{ultima.data.titolo}</a></h2>
+        <p>{ultima.data.gancio}</p>
+      ) : (
+        <h2><a href="/lezioni/">Trenta lezioni brevi</a></h2>
+        <p>La prima lezione esce il {dataEstesa(lezioni[0].data.data)}.</p>
+      )}
+      <ol class="numeri" aria-label={conteggioLezioni(uscite.length, lezioni.length)}>
+        {lezioni.map((l) => (
+          <li>{l.uscita
+            ? <a data-lezione href={urlLezione(l)} aria-label={`Lezione ${l.data.numero}: ${l.data.titolo}`}>{l.data.numero}</a>
+            : <span>{l.data.numero}</span>}</li>
+        ))}
+      </ol>
+    </section>
 
-  <section class="ultimi">
-    <h2 class="titolo-sezione">Ultimi articoli</h2>
-    <div class="righe">
-      {ultimi.map((c) => <RigaElenco {...c} />)}
-    </div>
-    {!prima.uscita && <p class="nota">La prima lezione esce il {dataEstesa(prima.data.data)}.</p>}
-    {senzaArticoli && <p class="nota">Gli articoli che non fanno parte di una raccolta compariranno qui, dal più recente.</p>}
-  </section>
+    {evidenza && <TesseraArticolo articolo={evidenza} formato="grande" tinta="cielo stretta" />}
+
+    {canzoni.length > 0 && (
+      <section class="tessera prugna larga tessera-musicia">
+        <div class="musicia-sopra">
+          <div>
+            <h2><a href="/musicia/">MusicIA</a></h2>
+            <p>Non sono un musicista. {quanteCanzoni(canzoni.length)} di Gone Away, da ascoltare{conTesti && ' e da leggere in inglese e in italiano'}.</p>
+          </div>
+          {conVideo && <Video {...conVideo.data.video!} titolo={conVideo.data.titolo} />}
+        </div>
+        <a class="copertine" href="/musicia/" aria-label="Tutte le canzoni">
+          {canzoni.slice(0, 5).map((c) => <Copertina id={c.id} titolo={c.data.titolo} />)}
+        </a>
+      </section>
+    )}
+
+    {altri.slice(0, 3).map((a) => <TesseraArticolo articolo={a} formato="breve" tinta="cielo-chiaro terzo" livello="h3" />)}
+
+    <section class="tessera corallo intera tessera-studio">
+      <h2>{STUDIO.titolo}</h2>
+      <div>
+        <p>{STUDIO.sommario} {quantiCapitoli} capitoli, con gli strumenti su GitHub.</p>
+        <a class="pulsante" href={STUDIO.url}>Leggi lo studio</a>
+      </div>
+    </section>
+  </div>
 </Base>

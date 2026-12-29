@@ -1,6 +1,7 @@
 ---
 titolo: "IA: più dello strumento, mi preoccupa chi lo detiene"
 data: 2026-12-15
+argomento: Opinioni
 sommario: "Ogni strumento ha due usi, e l'IA non fa eccezione. Più dello strumento, però, mi preoccupa la sua concentrazione nelle mani di pochi."
 ---
 

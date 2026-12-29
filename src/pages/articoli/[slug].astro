@@ -1,20 +1,24 @@
 ---
 import { render } from 'astro:content';
 import Lettura from '../../layouts/Lettura.astro';
-import { articoliUsciti } from '../../lib/contenuti';
+import { articoliUsciti, minutiDiLettura } from '../../lib/contenuti';
 import { dataEstesa, iso } from '../../lib/date';
+import { TINTE } from '../../lib/tinte';
 
 export async function getStaticPaths() {
   return (await articoliUsciti()).map((articolo) => ({ params: { slug: articolo.id }, props: { articolo } }));
 }
 
 const { articolo } = Astro.props;
-const { titolo, data, sommario } = articolo.data;
+const { titolo, data, sommario, argomento } = articolo.data;
 const { Content } = await render(articolo);
+const minuti = minutiDiLettura(articolo.body ?? '');
 ---
-<Lettura titolo={`${titolo} · my-ia.it`} descrizione={sommario}>
-  <div class="briciole"><a href="/">my-ia.it</a> / <a href="/articoli/">Articoli</a></div>
-  <h1>{titolo}</h1>
-  <div class="meta"><time datetime={iso(data)}>{dataEstesa(data)}</time></div>
+<Lettura titolo={`${titolo} · my-ia.it`} descrizione={sommario} tinta={argomento ? TINTE[argomento] : 'cielo'}>
+  <Fragment slot="testata">
+    <div class="briciole"><a href="/">my-ia.it</a> / <a href="/articoli/">Articoli</a>{argomento && ` / ${argomento}`}</div>
+    <h1>{titolo}</h1>
+    <div class="meta"><time datetime={iso(data)}>{dataEstesa(data)}</time> · lettura di {minuti} {minuti === 1 ? 'minuto' : 'minuti'}</div>
+  </Fragment>
   <div class="prosa"><Content /></div>
 </Lettura>

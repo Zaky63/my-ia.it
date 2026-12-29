@@ -9,12 +9,8 @@ const aggancio = agganci();
 const apertura = await presentazione();
 ---
 <Base titolo={`${STUDIO.titolo} · my-ia.it`} descrizione={STUDIO.sommario}>
-  <section class="intestazione">
+  <section class="tessera corallo testata-pagina">
     <div class="briciole"><a href="/">my-ia.it</a> / <a href="/studi/">Studi</a> / ippocrate.ai</div>
-    <div class="pillole">
-      <span class="piena">Studio</span>
-      <span class="vuota">Per chi sviluppa</span>
-    </div>
     <h1>{STUDIO.titolo}</h1>
     <div class="sommario prosa-breve" set:html={apertura} />
     <div class="avvio">
@@ -24,9 +20,9 @@ const apertura = await presentazione();
     <Licenza class="meta" {...CC_BY_4} />
   </section>
 
-  <section class="semplice">
-    <h2 class="titolo-sezione">I capitoli</h2>
-    <div class="blocco">
+  <section class="blocchi">
+    <div class="tessera corallo-chiaro blocco">
+      <h2>I capitoli</h2>
       {elenco.map((c) => (
         <a class="voce" href={c.url}>
           <span class="voce-numero">{c.numero}</span>

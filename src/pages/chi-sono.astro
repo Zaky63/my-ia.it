@@ -1,19 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
-// Il testo di presentazione si modifica in src/content/chi-sono.md.
-import { Content, rawContent } from '../content/chi-sono.md';
+import Lampada from '../components/Lampada.astro';
 import { SITO } from '../config';
 
-const segnaposto = rawContent().includes('[DA SCRIVERE');
+// I testi della pagina si modificano qui.
+const tappe = [
+  { quando: "Fine anni '80", testo: 'Proponevo software CAD a ingegneri e architetti. I più dicevano: «solo con un tecnigrafo puoi fare un lavoro professionale».' },
+  { quando: "Anni '90", testo: "Avevo un'azienda mia: vendevo e sviluppavo programmi gestionali su misura." },
+  { quando: 'Dal 2008', testo: 'Mi occupo di database, per aziende ed enti pubblici. È il mio mestiere anche oggi.' },
+  { quando: '2026', testo: 'Ippocrate.ai, un progetto portato quasi a termine ma mai nato, è stato il mio laboratorio per comprendere questo nuovo universo informatico.' },
+];
+const sezioni = [
+  { titolo: 'Per chi vuole capire', testo: "Trenta lezioni brevi sull'IA, con esempi di tutti i giorni e senza gergo.", url: '/lezioni/', tinta: 'ambra' },
+  { titolo: 'Per chi vuole costruire', testo: 'Lo studio su Ippocrate.ai e le prove del laboratorio, con i numeri e gli errori.', url: '/studi/', tinta: 'corallo' },
+  { titolo: 'Per gioco', testo: 'Le canzoni di Gone Away. Non sono un musicista, ma le storie sono mie.', url: '/musicia/', tinta: 'prugna' },
+];
 ---
-<Base titolo="Chi sono · my-ia.it" descrizione={`Chi è ${SITO.autore} e come contattarlo.`} classe="semplice">
-  <div class="briciole"><a href="/">my-ia.it</a> / Chi sono</div>
-  <h1>Chi sono</h1>
-  <p class="sommario">{SITO.autore}</p>
-  <div class:list={['prosa', { segnaposto }]}><Content /></div>
-  <ul class="contatti">
-    <li><a href={`mailto:${SITO.email}`}>{SITO.email}</a></li>
-    <li><a href={SITO.githubUrl}>GitHub</a></li>
-    {SITO.linkedinUrl && <li><a href={SITO.linkedinUrl}>LinkedIn</a></li>}
-  </ul>
+<Base titolo="Chi sono · my-ia.it" descrizione={`Chi è ${SITO.autore} e come contattarlo.`} piedeBreve>
+  <div class="mosaico chi-sono">
+    <section class="tessera scura presentazione">
+      <h1>Chi sono</h1>
+      <div>
+        <p class="nome">{SITO.autore}</p>
+        <p class="sommario">Uso i computer per lavoro e per passione da più di trent'anni, e da un anno esploro ogni giorno le potenzialità dell'intelligenza artificiale.</p>
+      </div>
+    </section>
+    <div class="tessera ritratto"><Lampada class="lampada" /></div>
+
+    <h2 class="titolo-sezione">Dal CAD all'IA</h2>
+    {tappe.map((t, i) => (
+      <section class:list={['tessera', 'quarto', i === tappe.length - 1 ? 'cielo' : 'cielo-chiaro']}>
+        <h3>{t.quando}</h3>
+        <p>{t.testo}</p>
+      </section>
+    ))}
+
+    <h2 class="titolo-sezione">Che cosa trovi qui</h2>
+    {sezioni.map((s) => (
+      <a class:list={['tessera', 'terzo', 'porta', s.tinta]} href={s.url}>
+        <h3>{s.titolo}</h3>
+        <p>{s.testo}</p>
+      </a>
+    ))}
+
+    <section class="tessera contorno larga">
+      <h2>Sì, l'ho fatto con l'IA</h2>
+      <p>Scrivo a quattro mani con Claude, e lo dichiaro in fondo a ogni articolo. Le scelte, e la responsabilità di quello che c'è scritto, sono mie.</p>
+      <p>Le opinioni sono personali e non rappresentano la posizione della mia azienda.</p>
+    </section>
+    <section class="tessera scura stretta">
+      <h2>Scrivimi</h2>
+      <p class="posta"><a href={`mailto:${SITO.email}`}>{SITO.email}</a></p>
+      <div class="ascolta">
+        {SITO.linkedinUrl && <a class="pulsante chiaro" href={SITO.linkedinUrl}>LinkedIn</a>}
+        <a class="pulsante chiaro" href={SITO.githubUrl}>GitHub</a>
+        <a class="pulsante chiaro" href={SITO.youtubeUrl}>YouTube</a>
+      </div>
+    </section>
+  </div>
 </Base>

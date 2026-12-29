@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Video from './Video.astro';
+
+interface Props { canzone: CollectionEntry<'canzoni'> }
+const { titolo, colore, video } = Astro.props.canzone.data;
+---
+{video && (
+  <section class="tessera tessera-video" style={`--pagina: ${colore}`}>
+    <Video {...video} titolo={titolo} />
+    <div>
+      <h2>Il video di {titolo}</h2>
+      <p>{video.presentazione}</p>
+      <p class="piccolo">Anche immagini e animazione sono fatte con l'aiuto dell'IA. Nessuna delle persone che si vedono è reale.</p>
+      <a class="pulsante chiaro" href={video.url}>Guarda su YouTube, {video.durata}</a>
+    </div>
+  </section>
+)}

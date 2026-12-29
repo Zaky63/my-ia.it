@@ -2,16 +2,16 @@
 import { SITO } from '../config';
 import Contatore from './Contatore.astro';
 
-const { testo = SITO.firma } = Astro.props;
+const { testo = SITO.firma, breve = false } = Astro.props;
 ---
-<footer class="piede">
-  <div class="piede-interno">
-    <div class="piede-testo">{testo}</div>
+<footer class:list={['piede', { breve }]}>
+  {!breve && <div class="piede-testo">{testo}</div>}
+  {!breve && (
     <div class="piede-contatti">
       <a href={`mailto:${SITO.email}`}>{SITO.email}</a>
       <a href={SITO.githubUrl}>GitHub</a>
       {SITO.linkedinUrl && <a href={SITO.linkedinUrl}>LinkedIn</a>}
     </div>
-    <Contatore />
-  </div>
+  )}
+  <Contatore />
 </footer>

@@ -1,0 +1,7 @@
+---
+interface Props { id: string; titolo: string; grande?: boolean; alt?: string }
+const { id, titolo, grande = false, alt = `Copertina di ${titolo}` } = Astro.props;
+const base = `/immagini/musicia/${id}`;
+const lato = grande ? 900 : 320;
+---
+<img class="copertina" src={`${base}${grande ? '' : '-320'}.webp`} width={lato} height={lato} alt={alt}>
