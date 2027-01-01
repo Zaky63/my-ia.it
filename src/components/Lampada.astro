@@ -1,8 +1,10 @@
 ---
+// I bordi della luce proseguono i lati del paralume: a sinistra escono dal riquadro del disegno
+// (overflow visible nel foglio di stile) e li taglia la tessera.
 const { class: classe } = Astro.props;
 ---
 <svg class={classe} role="img" aria-label="Lampada da scrivania accesa" viewBox="20 110 500 385">
-  <path d="M90 239 213 316 270 495H20Z" fill="#ffc247" />
+  <path d="M90 239 213 316 174 495H-234Z" fill="#ffc247" />
   <g stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none">
     <path d="M247 152 354 271 418 463" />
     <path d="M329 495Q340 462 419 462 500 462 511 495Z" fill="#fff" />
